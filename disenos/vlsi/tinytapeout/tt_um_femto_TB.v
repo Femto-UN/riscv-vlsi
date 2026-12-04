@@ -116,10 +116,12 @@ always #(tck/2) CLK <= ~CLK;
    end
    
    
+       reg [8*512-1:0] archivo_vcd;   // ruta del VCD: +vcd=<archivo> (la pone el Makefile)
        integer idx; 
    initial begin
 
-    $dumpfile("tt_um_femto_TB.vcd");
+    if (!$value$plusargs("vcd=%s", archivo_vcd)) archivo_vcd = "tt_um_femto_TB.vcd";
+    $dumpfile(archivo_vcd);
     $dumpvars(0, uut);
     $dumpvars(1, flash0);
 `ifdef SIM

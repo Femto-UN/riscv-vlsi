@@ -53,9 +53,11 @@ tt_um_femto dut (
 ram_view flashram0();
 
 // Archivo de ondas con las mismas señales que guarda tt_um_femto_TB.v
+reg [8*512-1:0] archivo_vcd;   // ruta del VCD: +vcd=<archivo> (la pone el Makefile)
 integer idx;
 initial begin
-    $dumpfile("build/cocotb/tt_um_femto_cocotb.vcd");
+    if (!$value$plusargs("vcd=%s", archivo_vcd)) archivo_vcd = "build/cocotb/tt_um_femto_cocotb.vcd";
+    $dumpfile(archivo_vcd);
     $dumpvars(0, dut);
     for (idx = 0; idx < 32; idx = idx + 1) $dumpvars(0, dut.femto0.CPU.registerFile[idx]);
     for (idx = 0; idx < 64; idx = idx + 1) $dumpvars(0, flashram0.mem[idx]);

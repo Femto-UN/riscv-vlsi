@@ -98,11 +98,13 @@ always #(tck/2) CLK <= ~CLK;
    end
    
    
+       reg [8*512-1:0] archivo_vcd;   // ruta del VCD: +vcd=<archivo> (la pone el Makefile)
        integer idx; 
    initial begin
 
  
-    $dumpfile("femto_TB.vcd");
+    if (!$value$plusargs("vcd=%s", archivo_vcd)) archivo_vcd = "femto_TB.vcd";
+    $dumpfile(archivo_vcd);
     $dumpvars(-1,uut);
 `ifdef BENCH
 //    for(idx = 0; idx < 32; idx = idx +1)  $dumpvars(0, bench.uut.CPU.registerFile[idx]);

@@ -27,6 +27,9 @@ SIM_OBJS+= ../sim_comun/tb_limite.v
 SIM_OBJS_SKY = verilog_model/sky130_fd_sc_hd.v
 SIM_OBJS_SKY += verilog_model/primitives.v
 
+# Salidas de simulación en RAM (/tmp o /dev/shm): ver ../sim_comun/salidas.mk
+include ../sim_comun/salidas.mk
+
 BUILD_DIR = build
 
 all: $(TARGET).fs
@@ -37,15 +40,21 @@ $(TARGET).fs:
 ${TARGET}.svf : ${TARGET}.bit
 
 sim: 
-	rm -f a.out *.vcd
-	iverilog -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27 tt_um_femto_TB.v ${OBJS} ${SIM_OBJS}
-	vvp a.out
-	gtkwave tt_um_femto_TB.vcd
+	@mkdir -p $(OUT)
+	iverilog -o $(OUT)/sim.vvp -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27 tt_um_femto_TB.v ${OBJS} ${SIM_OBJS}
+	vvp $(OUT)/sim.vvp +vcd=$(OUT)/tt_um_femto_TB.vcd
+	@echo "Formas de onda: $(OUT)/tt_um_femto_TB.vcd   (make ver)"
+
+# Ver formas de onda (las simulaciones ya no abren GTKWave solas)
+ver:        ; gtkwave $(OUT)/tt_um_femto_TB.vcd
+ver_post:   ; gtkwave $(OUT)/femto_TB.vcd
+ver_cocotb: ; gtkwave $(OUT)/cocotb/tt_um_femto_cocotb.vcd
 
 COCOTB_MAKEFILES := $(shell cocotb-config --makefiles)
 COCOTB_SOURCES := $(abspath tt_um_femto_cocotb.v $(OBJS))
 
 cocotb:
+	@mkdir -p build/cocotb   # aquí queda programa_fpga.bin (lo usa femto_UN/fpga)
 	$(MAKE) -f $(COCOTB_MAKEFILES)/Makefile.sim \
 		SIM=icarus \
 		TOPLEVEL_LANG=verilog \
@@ -53,8 +62,9 @@ cocotb:
 		COMPILE_ARGS="-DBENCH" \
 		TOPLEVEL=tt_um_femto_cocotb \
 		COCOTB_TEST_MODULES=test_tt_um_femto \
-		COCOTB_RESULTS_FILE=build/cocotb/results.xml \
-		SIM_BUILD=build/cocotb
+		COCOTB_RESULTS_FILE=$(OUT)/cocotb/results.xml \
+		SIM_BUILD=$(OUT)/cocotb \
+		PLUSARGS="+vcd=$(OUT)/cocotb/tt_um_femto_cocotb.vcd"
 
 #conda install -c conda-forge click
 # o sudo pip3 install Click
@@ -92,9 +102,10 @@ prepare_libs:
 	cp out.v ${TARGET}_sky.v
 #	cp tmp/synthesis/trimmed.lib ./synthesis/
 sim_post_syn_sky: prepare_libs
-	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o $@_PS.vpp -s $(TOP)_TB $(TARGET)_TB.v ${TARGET}_sky.v ${SIM_OBJS} ${SIM_OBJS_SKY}
-	vvp $@_PS.vpp
-	gtkwave $(TOP)_TB.vcd &
+	@mkdir -p $(OUT)
+	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/$@_PS.vpp -s $(TOP)_TB $(TARGET)_TB.v ${TARGET}_sky.v ${SIM_OBJS} ${SIM_OBJS_SKY}
+	vvp $(OUT)/$@_PS.vpp +vcd=$(OUT)/$(TOP)_TB.vcd
+	@echo "Formas de onda: $(OUT)/$(TOP)_TB.vcd   (make ver_post)"
 	#netlistsvg ${TARGET}.json -o ${TARGET}.svg  #--skin default.svg
 run_opensta:
 	sta -exit -no_init multi_corner.tcl |& tee  ./synthesis/2-sta.log
@@ -110,9 +121,10 @@ $(TOP).json:
  
 femto:
 	cp ${OPENLANE_SYNT}/${OPENLANE_TOP}.v .
-	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o ${OPENLANE_TOP}.vpp -s ${OPENLANE_TOP}_TB ${OPENLANE_TOP}_TB.v ${OPENLANE_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v ../sim_comun/tb_limite.v
-	vvp ${OPENLANE_TOP}.vpp
-	gtkwave ${OPENLANE_TOP}_TB.vcd &	
+	@mkdir -p $(OUT)
+	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/${OPENLANE_TOP}.vpp -s ${OPENLANE_TOP}_TB ${OPENLANE_TOP}_TB.v ${OPENLANE_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v ../sim_comun/tb_limite.v
+	vvp $(OUT)/${OPENLANE_TOP}.vpp +vcd=$(OUT)/${OPENLANE_TOP}_TB.vcd
+	@echo "Formas de onda: $(OUT)/${OPENLANE_TOP}_TB.vcd   (make ver_post)"
 svg: $(OBJS)
 	yosys -p "prep -top ${TARGET}; write_json ${TARGET}.json" -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27  ${OBJS}
 	netlistsvg ${TARGET}.json -o ${TARGET}.svg  #--skin default.svg
@@ -120,13 +132,15 @@ svg: $(OBJS)
 	netlistsvg ${TARGET}_flat.json -o ${TARGET}_flat.svg  #--skin default.svg
 #-DFUNCTIONAL 
 tt_um_femto:
-	iverilog -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=#1  -o ${TINYTO_TOP}.vpp -s ${TINYTO_TOP}_TB ${TINYTO_TOP}_TB.v ${TINYTO_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v  cores/sim_spi_ram/spiram.v verilog_model/primitives.v ../sim_comun/tb_limite.v
-	vvp ${TINYTO_TOP}.vpp
-	gtkwave ${TINYTO_TOP}_TB.vcd &	
+	@mkdir -p $(OUT)
+	iverilog -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/${TINYTO_TOP}.vpp -s ${TINYTO_TOP}_TB ${TINYTO_TOP}_TB.v ${TINYTO_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v  cores/sim_spi_ram/spiram.v verilog_model/primitives.v ../sim_comun/tb_limite.v
+	vvp $(OUT)/${TINYTO_TOP}.vpp +vcd=$(OUT)/${TINYTO_TOP}_TB.vcd
+	@echo "Formas de onda: $(OUT)/${TINYTO_TOP}_TB.vcd   (make ver)"
 
 
 clean:
 	rm -rf impl obj_dir *svg a.out *.vcd *.json *.bit build *.vpp *.log SOC_flash_synth_sky SOC_flash_synth_sky.v ${OPENLANE_TOP}.vsky130_fd_sc_hd__blackbox.v
+	rm -rf $(OUT)
 
 configure: ${TARGET}.fs
 	sudo openFPGALoader -b tangprimer20k -m impl/pnr/project.fs

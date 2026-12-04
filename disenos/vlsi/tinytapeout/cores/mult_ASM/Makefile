@@ -4,7 +4,7 @@ DEVICE          = xc6slx45-3csg324
 BGFLAGS         = -g TdoPin:PULLNONE -g DonePin:PULLUP \
                   -g CRC:enable -g StartUpClk:CCLK
 
-XILINXCADROOT   = /opt/cad/Xilinx/14.4/ISE_DS/ISE/
+XILINXCADROOT  ?= /opt/cad/Xilinx/14.4/ISE_DS/ISE/
 SIM_COMP_SCRIPT = simulation/$(DESIGN)_TB.do
 SIMGEN_OPTIONS  = -p $(FPGA_ARCH) -lang $(LANGUAGE)
 IVERILOG        = iverilog

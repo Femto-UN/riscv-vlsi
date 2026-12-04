@@ -3,7 +3,11 @@
 #   MEM_PROFILE=standard (memorias SPI estándar, por defecto) | silicon_aware (workaround)
 SRC      ?= $(abspath $(CURDIR)/../src)
 PROFILE  ?= $(or $(MEM_PROFILE),standard)
-export PATH := $(HOME)/opt/iverilog-12/bin:$(PATH)
+# Icarus Verilog: por defecto el del PATH; para otro:  make IVERILOG_BIN=~/iverilog12/bin
+IVERILOG_BIN ?=
+ifneq ($(IVERILOG_BIN),)
+export PATH := $(IVERILOG_BIN):$(PATH)
+endif
 export MEM_PROFILE := $(PROFILE)
 export PYTHONPATH  := $(CURDIR)/lib:$(CURDIR)/unit:$(CURDIR)/integration:$(CURDIR)/functional:$(CURDIR)/e2e:$(CURDIR)/acceptance:$(CURDIR)/hw:$(CURDIR)/tools
 SOC_SRC  = $(SRC)/femto.v $(SRC)/femtorv32_quark.v $(SRC)/perip_uart.v $(SRC)/uart.v $(SRC)/MappedSPIFlash.v $(SRC)/MappedSPIRAM.v

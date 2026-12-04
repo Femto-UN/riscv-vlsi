@@ -1,4 +1,4 @@
-GW_SH       ?= /home/pci/Descargas/IDE/bin/gw_sh
+GW_SH       ?= gw_sh
 TOP         := led
 SRC         := src/led_blink.v
 CST         := constraints/led.cst

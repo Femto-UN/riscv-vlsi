@@ -1,12 +1,14 @@
 OBJECTS =  hello.o 
 #CROSS   = riscv64-unknown-elf
-CROSS   = riscv32-unknown-elf
+CROSS  ?= riscv32-unknown-elf
 CC      = $(CROSS)-gcc
 AS      = $(CROSS)-as
 LD      = $(CROSS)-ld
 OBJDUMP = $(CROSS)-objdump
-LIB_DIR = -Llibfemtorv -L/home/$$USER/miniconda3/envs/fpga/riscv32-elf/lib/rv32i/ilp32/ \
-          -L/home/$$USER/miniconda3/envs/fpga/lib/gcc/riscv32-elf/10.1.0/rv32iac/ilp32/
+# Las rutas de libc y libgcc se le preguntan al compilador (sirve con cualquier toolchain)
+LIB_DIR = -Llibfemtorv \
+          -L$(dir $(shell $(CC) $(AFLAGS) -print-file-name=libc.a)) \
+          -L$(dir $(shell $(CC) $(AFLAGS) -print-libgcc-file-name))
 LIBS    = -lfemtorv -lm -lc -lgcc
 LDFLAGS = -m elf32lriscv -b elf32-littleriscv --no-relax --print-memory-usage -Tlinker.ld
 AFLAGS  = -march=rv32i -mabi=ilp32

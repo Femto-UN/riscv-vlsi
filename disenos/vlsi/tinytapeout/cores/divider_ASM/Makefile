@@ -4,7 +4,7 @@ DEVICE          = xC3s500e-fg320
 BGFLAGS         = -g TdoPin:PULLNONE -g DonePin:PULLUP \
                   -g CRC:enable -g StartUpClk:CCLK
 
-XILINXCADROOT   = /opt/Xilinx/13.4/ISE_DS/ISE/bin/lin/ise
+XILINXCADROOT  ?= /opt/Xilinx/13.4/ISE_DS/ISE/bin/lin/ise
 SIM_CMD         = vsim 
 SIM_COMP_SCRIPT = simulation/$(DESIGN)_TB.do
 SIMGEN_OPTIONS  = -p $(FPGA_ARCH) -lang $(LANGUAGE)

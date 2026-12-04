@@ -50,7 +50,8 @@ ver:        ; gtkwave $(OUT)/tt_um_femto_TB.vcd
 ver_post:   ; gtkwave $(OUT)/femto_TB.vcd
 ver_cocotb: ; gtkwave $(OUT)/cocotb/tt_um_femto_cocotb.vcd
 
-COCOTB_MAKEFILES := $(shell cocotb-config --makefiles)
+# Se evalúa solo al correr 'make cocotb' (así no avisa si el venv de cocotb no está activo)
+COCOTB_MAKEFILES = $(shell cocotb-config --makefiles 2>/dev/null)
 COCOTB_SOURCES := $(abspath tt_um_femto_cocotb.v $(OBJS))
 
 cocotb:

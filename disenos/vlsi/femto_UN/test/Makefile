@@ -3,16 +3,23 @@
 #   MEM_PROFILE=standard (memorias SPI estándar, por defecto) | silicon_aware (workaround)
 SRC      ?= $(abspath $(CURDIR)/../src)
 PROFILE  ?= $(or $(MEM_PROFILE),standard)
-export PATH := $(HOME)/opt/iverilog-12/bin:$(PATH)
+# Icarus Verilog: por defecto el del PATH; para otro:  make IVERILOG_BIN=~/iverilog12/bin
+IVERILOG_BIN ?=
+ifneq ($(IVERILOG_BIN),)
+export PATH := $(IVERILOG_BIN):$(PATH)
+endif
 export MEM_PROFILE := $(PROFILE)
 export PYTHONPATH  := $(CURDIR)/lib:$(CURDIR)/unit:$(CURDIR)/integration:$(CURDIR)/functional:$(CURDIR)/e2e:$(CURDIR)/acceptance:$(CURDIR)/hw:$(CURDIR)/tools
 SOC_SRC  = $(SRC)/femto.v $(SRC)/femtorv32_quark.v $(SRC)/perip_uart.v $(SRC)/uart.v $(SRC)/MappedSPIFlash.v $(SRC)/MappedSPIRAM.v
-RES      = $(CURDIR)/results/$(PROFILE)
+
+# Salidas (sim_build y resultados) en RAM (/tmp o /dev/shm): ver ../../sim_comun/salidas.mk
+include ../../sim_comun/salidas.mk
+RES      = $(OUT)/results/$(PROFILE)
 
 # $(call RUN,nombre,toplevel,modulo,fuentes,args-extra)
 define RUN
 @mkdir -p $(RES)
-SIM_BUILD=sim_build/$(1) TOPLEVEL=$(2) COCOTB_TEST_MODULES=$(3) VERILOG_SOURCES="$(4)" \
+SIM_BUILD=$(OUT)/sim_build/$(1) TOPLEVEL=$(2) COCOTB_TEST_MODULES=$(3) VERILOG_SOURCES="$(4)" \
   COMPILE_ARGS="$(5)" COCOTB_RESULTS_FILE=$(RES)/$(1).xml $(MAKE) -f Makefile.sim || true
 endef
 
@@ -29,7 +36,7 @@ functional:    ; $(call RUN,functional,tt_um_femto,test_functional,$(SOC_SRC),)
 e2e:           ; $(call RUN,e2e,tt_um_femto,test_e2e,$(SOC_SRC),)
 acceptance:    ; $(call RUN,acceptance,tt_um_femto,test_acceptance,$(SOC_SRC),)
 report:        ; python3 tools/report.py $(RES)
-clean:         ; rm -rf sim_build __pycache__ */__pycache__ results
+clean:         ; rm -rf sim_build __pycache__ */__pycache__ results $(OUT)
 
 # utilidad de depuración:  make dbg MOD=explore_soc
 dbg:           ; $(call RUN,dbg,tt_um_femto,$(MOD),$(SOC_SRC),)

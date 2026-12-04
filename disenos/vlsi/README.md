@@ -250,7 +250,9 @@ make tt_um_femto
 ```
 
 El target compila el netlist con `USE_POWER_PINS`, `FUNCTIONAL` y
-`UNIT_DELAY`, ejecuta el testbench y abre `tt_um_femto_TB.vcd` en GTKWave.
+`UNIT_DELAY` y ejecuta el testbench. La simulación termina sola al cumplir su objetivo
+(más un margen de ciclos) y el VCD queda en memoria RAM; se abre con `make ver`.
+Ver [`sim_comun/README.md`](sim_comun/README.md).
 
 ---
 

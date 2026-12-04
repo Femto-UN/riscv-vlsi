@@ -42,6 +42,7 @@ La entrada de IRQ se sincroniza con el reloj del sistema y el núcleo la atiende
 source ~/venvs/cocotb/bin/activate
 cd disenos/vlsi/tinytapeout
 make cocotb
+make ver_cocotb   # formas de onda (en /tmp/riscv-vlsi/tinytapeout/cocotb/ o /dev/shm/...)
 ```
 
 Resultado: **10/10 pruebas aprobadas** (Icarus Verilog 12, cocotb 2, reloj de 24 MHz).
@@ -63,8 +64,11 @@ En todas las pruebas se revisa además que:
 - los dos CS nunca estén activos al mismo tiempo;
 - el CS permanezca en alto al menos `SPI_DIV` ciclos entre tramas.
 
+## Testbench en Verilog
+
+`make sim` simula el SoC con la flash y la RAM (modelo FM25V02, dirección de 2 bytes) en el bus único. El programa `firmware_flash.hex` escribe `Hello World ` en la RAM, lo lee y lo envía por la UART; la simulación termina cuando se reciben esos 12 bytes, más un margen (unos 102 000 ciclos). `make ver` abre las formas de onda.
+
 ## Limitaciones
 
 - El chip fabricado (TTSKY25b) y la placa tester mantienen la arquitectura de dos buses. El bus único corresponde a la siguiente versión del procesador.
-- El testbench en Verilog (`make sim`) compila, pero su modelo de RAM sigue conectado a los pines anteriores.
 - La prueba en hardware (Tang Primer 20K con ESP32-C6 como flash, FM25V02 como RAM y UART por FTDI) se documenta por separado.

@@ -79,6 +79,11 @@ spiram flashram0(
 initial         CLK <= 0;
 always #(tck/2) CLK <= ~CLK;
 
+  // Fin de la simulación: respuesta del programa + MARGEN, o corte en MAX_CICLOS
+  reg fin_estimulos = 0;
+  tb_limite #(.MAX_CICLOS(250000), .MARGEN(50000), .CICLOS_POR_BIT(c_BIT_PERIOD/tck))
+    limite (.clk(CLK), .txd(TXD), .fin_estimulos(fin_estimulos));
+
 
    reg[4:0] prev_LEDS = 0;
    initial begin
@@ -90,11 +95,13 @@ always #(tck/2) CLK <= ~CLK;
    end
    
    
+       reg [8*512-1:0] archivo_vcd;   // ruta del VCD: +vcd=<archivo> (la pone el Makefile)
        integer idx; 
    initial begin
 
 
-    $dumpfile("femto_TB.vcd");
+    if (!$value$plusargs("vcd=%s", archivo_vcd)) archivo_vcd = "femto_TB.vcd";
+    $dumpfile(archivo_vcd);
     $dumpvars(-1,uut);
 `ifdef BENCH
     for(idx = 0; idx < 32; idx = idx +1)  $dumpvars(0, bench.uut.CPU.registerFile[idx]);
@@ -130,9 +137,10 @@ always #(tck/2) CLK <= ~CLK;
 
     
 //    @(posedge CLK);
-    #(tck*150000) $finish;
+    fin_estimulos = 1;   // tb_limite termina la simulación
  end
  
  
+
 endmodule   
  

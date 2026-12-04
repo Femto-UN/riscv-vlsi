@@ -1,6 +1,6 @@
-   `define addrBits 20
-   `define Memblksize 1048576
-   `define THREE_BYTE_ADDR   
+   // FM25V02 (la RAM de la placa): 256 Kbit = 32 KB, dirección de 2 bytes
+   `define addrBits 15
+   `define Memblksize 32768
    `define specialsectorsize 1024
    
    parameter Vddmax    =  1.89;
@@ -13,7 +13,7 @@
    parameter tREC =50;//For simulation only; actual tREC =5000 us   
    parameter hasfastread = 1;                  
    
-   parameter addrBytes = 3;
+   parameter addrBytes = 2;
    
    //***Commercial temp ID**//
    parameter DEV_ID_MSB = 8'hC2;

@@ -13,10 +13,13 @@ Las fuentes se leen de `../src` (colocar esta carpeta `verif/` en la raíz del r
 make unit          # Quark (20) + SPI RAM (12) + SPI Flash (12) + UART (9)
 make integration   # 13        make functional  # 15      make e2e  # 6      make acceptance  # 11
 make hw            # co-simulación del chip con el emulador RTL silicon_spi_mem.v (5)
-make report        # tabla por nivel (results/<perfil>/summary.json)
+make report        # tabla por nivel (<OUT>/results/<perfil>/summary.json)
 MEM_PROFILE=standard       make all   # memorias comerciales (por defecto)
 MEM_PROFILE=silicon_aware  make all   # emulador de memoria (modelo Python)
+make unit IVERILOG_BIN=~/iverilog12/bin   # usar otro Icarus en vez del del PATH
 ```
+`sim_build/` y `results/` se generan en memoria RAM, en `OUT` (por defecto
+`/tmp/riscv-vlsi/femto_UN/test`, o `/dev/shm/...` si `/tmp` no es tmpfs). Ver `../../sim_comun/README.md`.
 
 ## Resultados (esta versión del silicio)
 | Perfil de memoria | Pasan | Notas |

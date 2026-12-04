@@ -21,9 +21,9 @@ wire VGND = 1'b0;
   wire spi_miso;
   wire spi_mosi;
   wire spi_cs_n_ram;
-  wire spi_clk_ram;
+  wire spi_miso_flash;
   wire spi_miso_ram;
-  wire spi_mosi_ram;
+  wire libre1, libre4;  // uo_out[1] y uo_out[4] no se usan con el bus único
   wire ena = 1'b1;      // diseño habilitado, como en el chip real
   wire reset_n = 1'b1;  // VDD siempre alimentado
 
@@ -36,8 +36,12 @@ tt_um_femto uut(
     .VPWR   (VPWR),
     .VGND   (VGND),
 `endif
-    .ui_in  ({4'b0000, interrupt_request, RXD, spi_miso_ram, spi_miso}),
-    .uo_out ({TXD, LEDS, spi_clk, spi_clk_ram, spi_cs_n_ram, spi_cs, spi_mosi_ram, spi_mosi}));
+    .ui_in  ({4'b0000, interrupt_request, RXD, 1'b0, spi_miso}),
+    .uo_out ({TXD, LEDS, spi_clk, libre4, spi_cs_n_ram, spi_cs, libre1, spi_mosi}));
+
+  // Bus SPI único: la flash y la RAM comparten MOSI, SCK y MISO.
+  // El modelo de la RAM no suelta SO, así que MISO se toma de la memoria seleccionada.
+  assign spi_miso = (spi_cs_n_ram == 1'b0) ? spi_miso_ram : spi_miso_flash;
 
 
   // Takes in input byte and serializes it 
@@ -67,14 +71,14 @@ tt_um_femto uut(
 	.csb(spi_cs),
 	.clk(spi_clk),
 	.io0(spi_mosi), // MOSI
-	.io1(spi_miso) // MISO
+	.io1(spi_miso_flash) // MISO
 );
 
 
   FRAM_SPI flashram0(
    .CSB(spi_cs_n_ram),     // Chip Select (activo en bajo)
-   .SCK(spi_clk_ram),    // SPI Clock
-   .SI(spi_mosi_ram),     // Serial Input (MOSI)
+   .SCK(spi_clk),        // SPI Clock (compartido)
+   .SI(spi_mosi),         // Serial Input (MOSI compartido)
    .SO(spi_miso_ram),     // Serial Output (MISO)
    .VDD(reset_n),
    .WPB(1'b1)
@@ -85,6 +89,21 @@ tt_um_femto uut(
 
 initial         CLK <= 0;
 always #(tck/2) CLK <= ~CLK;
+
+  // Fin de la simulación: respuesta del programa + MARGEN, o corte en MAX_CICLOS
+  reg fin_estimulos = 0;
+  // La UART del femto_UN está configurada para 27 MHz: 16*(27000000/115200/16) = 224 ciclos por bit.
+  // Objetivo: firmware_flash.hex envía "Hello World " (12 bytes) leído de la RAM.
+  // Medido en RTL: termina en ~102 000 ciclos (objetivo + MARGEN); MAX_CICLOS = 1.2 x eso.
+  // Con -DBENCH el propio femto.v ya imprime lo que se envía, así que tb_limite no lo repite.
+`ifdef BENCH
+  localparam MOSTRAR_UART = 0;
+`else
+  localparam MOSTRAR_UART = 1;
+`endif
+  tb_limite #(.MAX_CICLOS(125000), .MARGEN(50000), .CICLOS_POR_BIT(224), .MOSTRAR(MOSTRAR_UART),
+              .BYTES_OBJETIVO(12))
+    limite (.clk(CLK), .txd(TXD), .fin_estimulos(fin_estimulos));
 
 
    reg[4:0] prev_LEDS = 0;
@@ -97,10 +116,12 @@ always #(tck/2) CLK <= ~CLK;
    end
    
    
+       reg [8*512-1:0] archivo_vcd;   // ruta del VCD: +vcd=<archivo> (la pone el Makefile)
        integer idx; 
    initial begin
 
-    $dumpfile("tt_um_femto_TB.vcd");
+    if (!$value$plusargs("vcd=%s", archivo_vcd)) archivo_vcd = "tt_um_femto_TB.vcd";
+    $dumpfile(archivo_vcd);
     $dumpvars(0, uut);
     $dumpvars(1, flash0);
 `ifdef SIM
@@ -141,8 +162,9 @@ always #(tck/2) CLK <= ~CLK;
     #(tck*8000)
 
 //    @(posedge CLK);
-    #(tck*200000) $finish;
+    fin_estimulos = 1;   // tb_limite termina la simulación
  end
+
 
 endmodule
 

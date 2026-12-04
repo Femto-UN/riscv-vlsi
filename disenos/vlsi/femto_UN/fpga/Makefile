@@ -11,7 +11,7 @@
 FS      = build/femto_tang20k/impl/pnr/femto_tang20k.fs
 BIN    ?= ../../tinytapeout/build/cocotb/programa_fpga.bin
 ESP     = $(CURDIR)/esp32_flash_emu
-ARDUINO ?= $(HOME)/arduino-cli/arduino-cli
+ARDUINO ?= arduino-cli
 PORT    ?= /dev/ttyACM0
 
 .PHONY: bitstream prog esp-firmware esp-upload clean

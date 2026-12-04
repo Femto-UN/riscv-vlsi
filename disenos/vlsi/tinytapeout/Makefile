@@ -23,6 +23,7 @@ OBJS+= ../femto_UN/src/MappedSPIBus.v
 //OBJS+= cores/spi_flash/MappedSPIFlash.v
 SIM_OBJS = cores/sim_spi_flash/spiflash.v
 SIM_OBJS+= cores/sim_spi_ram/spiram.v
+SIM_OBJS+= ../sim_comun/tb_limite.v
 SIM_OBJS_SKY = verilog_model/sky130_fd_sc_hd.v
 SIM_OBJS_SKY += verilog_model/primitives.v
 
@@ -93,7 +94,6 @@ prepare_libs:
 sim_post_syn_sky: prepare_libs
 	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o $@_PS.vpp -s $(TOP)_TB $(TARGET)_TB.v ${TARGET}_sky.v ${SIM_OBJS} ${SIM_OBJS_SKY}
 	vvp $@_PS.vpp
-	./$@_PS.vpp
 	gtkwave $(TOP)_TB.vcd &
 	#netlistsvg ${TARGET}.json -o ${TARGET}.svg  #--skin default.svg
 run_opensta:
@@ -110,9 +110,8 @@ $(TOP).json:
  
 femto:
 	cp ${OPENLANE_SYNT}/${OPENLANE_TOP}.v .
-	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o ${OPENLANE_TOP}.vpp -s ${OPENLANE_TOP}_TB ${OPENLANE_TOP}_TB.v ${OPENLANE_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v
+	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o ${OPENLANE_TOP}.vpp -s ${OPENLANE_TOP}_TB ${OPENLANE_TOP}_TB.v ${OPENLANE_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v ../sim_comun/tb_limite.v
 	vvp ${OPENLANE_TOP}.vpp
-	./${OPENLANE_TOP}.vpp
 	gtkwave ${OPENLANE_TOP}_TB.vcd &	
 svg: $(OBJS)
 	yosys -p "prep -top ${TARGET}; write_json ${TARGET}.json" -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27  ${OBJS}
@@ -121,8 +120,8 @@ svg: $(OBJS)
 	netlistsvg ${TARGET}_flat.json -o ${TARGET}_flat.svg  #--skin default.svg
 #-DFUNCTIONAL 
 tt_um_femto:
-	iverilog -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=#1  -o ${TINYTO_TOP}.vpp -s ${TINYTO_TOP}_TB ${TINYTO_TOP}_TB.v ${TINYTO_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v  cores/sim_spi_ram/spiram.v verilog_model/primitives.v
-	./${TINYTO_TOP}.vpp
+	iverilog -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=#1  -o ${TINYTO_TOP}.vpp -s ${TINYTO_TOP}_TB ${TINYTO_TOP}_TB.v ${TINYTO_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v  cores/sim_spi_ram/spiram.v verilog_model/primitives.v ../sim_comun/tb_limite.v
+	vvp ${TINYTO_TOP}.vpp
 	gtkwave ${TINYTO_TOP}_TB.vcd &	
 
 

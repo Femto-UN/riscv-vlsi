@@ -79,6 +79,11 @@ spiram flashram0(
 initial         CLK <= 0;
 always #(tck/2) CLK <= ~CLK;
 
+  // Fin de la simulación: respuesta del programa + MARGEN, o corte en MAX_CICLOS
+  reg fin_estimulos = 0;
+  tb_limite #(.MAX_CICLOS(250000), .MARGEN(50000), .CICLOS_POR_BIT(c_BIT_PERIOD/tck))
+    limite (.clk(CLK), .txd(TXD), .fin_estimulos(fin_estimulos));
+
 
    reg[4:0] prev_LEDS = 0;
    initial begin
@@ -130,9 +135,10 @@ always #(tck/2) CLK <= ~CLK;
 
     
 //    @(posedge CLK);
-    #(tck*150000) $finish;
+    fin_estimulos = 1;   // tb_limite termina la simulación
  end
  
  
+
 endmodule   
  

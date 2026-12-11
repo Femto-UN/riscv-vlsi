@@ -1,4 +1,4 @@
-DESIGN          = dpRAM_interface
+DESIGN          = perip_dpram
 PINS            = $(DESIGN).ucf
 DEVICE          = xC3s500e-fg320
 BGFLAGS         = -g TdoPin:PULLNONE -g DonePin:PULLUP \
@@ -12,7 +12,7 @@ IVERILOG        = iverilog
 
 SAKC_IP         = 192.168.254.101
 
-SRC             = $(DESIGN).v core_peripheric.v dualport_RAM.v
+SRC             = perip_dpram.v dpram.v
 SIM_SRC = $(DESIGN)_TB.v          \
 
  

@@ -82,9 +82,10 @@ spiram flashram0(
 initial         CLK <= 0;
 always #(tck/2) CLK <= ~CLK;
 
-  // Fin de la simulación: respuesta del programa + MARGEN, o corte en MAX_CICLOS
+  // Fin de la simulación: el programa repite su salida sin parar, así que se
+  // termina tras los 18 bytes de "Hello World", "Op" y "R=" + MARGEN
   reg fin_estimulos = 0;
-  tb_limite #(.MAX_CICLOS(250000), .MARGEN(50000), .CICLOS_POR_BIT(c_BIT_PERIOD/tck))
+  tb_limite #(.MAX_CICLOS(200000), .MARGEN(20000), .BYTES_OBJETIVO(18), .CICLOS_POR_BIT(c_BIT_PERIOD/tck))
     limite (.clk(CLK), .txd(TXD), .fin_estimulos(fin_estimulos));
 
 

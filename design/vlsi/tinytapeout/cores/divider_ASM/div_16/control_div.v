@@ -59,7 +59,7 @@ always @(posedge clk) begin
             state = SHIFT_DEC;
 
         END1:begin
-          if(start)
+          if(init_in)   // nueva orden de inicio (antes "start", que no existe)
             state = START;
           else
             state = END1;

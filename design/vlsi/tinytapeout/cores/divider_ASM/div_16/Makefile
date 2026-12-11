@@ -88,8 +88,9 @@ iversim:  build/project.src
 	vvp simulation/$(DESIGN)_TB.vvp; mv $(DESIGN)_TB.vcd simulation/
 	gtkwave simulation/$(DESIGN)_TB.vcd&
 	
-simcontrol: 
-	$(IVERILOG) -o simulation/control_TB.vvp control.v control_TB.v -s control_TB
+simcontrol:
+	@mkdir -p simulation
+	$(IVERILOG) -o simulation/control_TB.vvp control_div.v control_div_TB.v -s control_TB
 	vvp simulation/control_TB.vvp; mv control_TB.vcd simulation/
 	gtkwave simulation/control_TB.vcd&
 

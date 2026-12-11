@@ -8,3 +8,5 @@ Código RTL de los procesadores del proyecto.
 | [`vlsi/`](vlsi/) | Copia del repositorio [cicamargoba/VLSI](https://github.com/cicamargoba/VLSI): base para las mejoras del procesador (simulaciones con Icarus Verilog y cocotb, flujo OpenLane y suite de verificación). Ver su [`ORIGEN.md`](vlsi/ORIGEN.md). |
 
 El diseño fabricado corresponde al commit `baab83f` de `cicamargoba/femto_UN`. La copia de `femto_UN_fabricated/` es del commit `b28ff83`, posterior, y solo difiere en `src/MappedSPIFlash.v`.
+
+Resultados de todas las simulaciones con Icarus Verilog 12 y 13, y los cambios que se hicieron para que corran con las dos versiones: [`RESULTADOS_SIMULACION.md`](RESULTADOS_SIMULACION.md).

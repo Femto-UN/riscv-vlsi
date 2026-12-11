@@ -12,8 +12,8 @@ export MEM_PROFILE := $(PROFILE)
 export PYTHONPATH  := $(CURDIR)/lib:$(CURDIR)/unit:$(CURDIR)/integration:$(CURDIR)/functional:$(CURDIR)/e2e:$(CURDIR)/acceptance:$(CURDIR)/hw:$(CURDIR)/tools
 SOC_SRC  = $(SRC)/femto.v $(SRC)/femtorv32_quark.v $(SRC)/perip_uart.v $(SRC)/uart.v $(SRC)/MappedSPIFlash.v $(SRC)/MappedSPIRAM.v
 
-# Salidas (sim_build y resultados) en RAM (/tmp o /dev/shm): ver ../../sim_comun/salidas.mk
-include ../../sim_comun/salidas.mk
+# Salidas (sim_build y resultados) en RAM (/tmp o /dev/shm): ver ../../sim_common/salidas.mk
+include ../../sim_common/salidas.mk
 RES      = $(OUT)/results/$(PROFILE)
 
 # $(call RUN,nombre,toplevel,modulo,fuentes,args-extra)

@@ -13,7 +13,7 @@ Informe técnico de las pruebas del procesador femto_UN fabricado en Tiny Tapeou
 5. Prueba de la memoria RAM SPI: WREN provocado, lectura, escritura y persistencia, y conversión de texto a mayúsculas
 6. Conclusiones y cambios propuestos para una segunda versión
 
-Las evidencias originales (fotos, capturas y sesiones de PulseView) están en [`pruebas/chip_femto_UN/`](../../pruebas/chip_femto_UN/), y las vistas del layout en [`asic/femto_UN_ttsky25b/`](../../asic/femto_UN_ttsky25b/).
+Las evidencias originales (fotos, capturas y sesiones de PulseView) están en [`hardware_tests/chip_femto_UN/`](../../hardware_tests/chip_femto_UN/), y las vistas del layout en [`asic/femto_UN_ttsky25b/`](../../asic/femto_UN_ttsky25b/).
 
 ## Compilar
 

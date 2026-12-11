@@ -23,12 +23,12 @@ OBJS+= ../femto_UN/src/MappedSPIBus.v
 //OBJS+= cores/spi_flash/MappedSPIFlash.v
 SIM_OBJS = cores/sim_spi_flash/spiflash.v
 SIM_OBJS+= cores/sim_spi_ram/spiram.v
-SIM_OBJS+= ../sim_comun/tb_limite.v
+SIM_OBJS+= ../sim_common/tb_limite.v
 SIM_OBJS_SKY = verilog_model/sky130_fd_sc_hd.v
 SIM_OBJS_SKY += verilog_model/primitives.v
 
-# Salidas de simulación en RAM (/tmp o /dev/shm): ver ../sim_comun/salidas.mk
-include ../sim_comun/salidas.mk
+# Salidas de simulación en RAM (/tmp o /dev/shm): ver ../sim_common/salidas.mk
+include ../sim_common/salidas.mk
 
 BUILD_DIR = build
 
@@ -123,7 +123,7 @@ $(TOP).json:
 femto:
 	cp ${OPENLANE_SYNT}/${OPENLANE_TOP}.v .
 	@mkdir -p $(OUT)
-	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/${OPENLANE_TOP}.vpp -s ${OPENLANE_TOP}_TB ${OPENLANE_TOP}_TB.v ${OPENLANE_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v ../sim_comun/tb_limite.v
+	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/${OPENLANE_TOP}.vpp -s ${OPENLANE_TOP}_TB ${OPENLANE_TOP}_TB.v ${OPENLANE_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v ../sim_common/tb_limite.v
 	vvp $(OUT)/${OPENLANE_TOP}.vpp +vcd=$(OUT)/${OPENLANE_TOP}_TB.vcd
 	@echo "Formas de onda: $(OUT)/${OPENLANE_TOP}_TB.vcd   (make ver_post)"
 svg: $(OBJS)
@@ -134,7 +134,7 @@ svg: $(OBJS)
 #-DFUNCTIONAL 
 tt_um_femto:
 	@mkdir -p $(OUT)
-	iverilog -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/${TINYTO_TOP}.vpp -s ${TINYTO_TOP}_TB ${TINYTO_TOP}_TB.v ${TINYTO_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v  cores/sim_spi_ram/spiram.v verilog_model/primitives.v ../sim_comun/tb_limite.v
+	iverilog -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/${TINYTO_TOP}.vpp -s ${TINYTO_TOP}_TB ${TINYTO_TOP}_TB.v ${TINYTO_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v  cores/sim_spi_ram/spiram.v verilog_model/primitives.v ../sim_common/tb_limite.v
 	vvp $(OUT)/${TINYTO_TOP}.vpp +vcd=$(OUT)/${TINYTO_TOP}_TB.vcd
 	@echo "Formas de onda: $(OUT)/${TINYTO_TOP}_TB.vcd   (make ver)"
 

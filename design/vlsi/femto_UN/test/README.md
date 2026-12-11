@@ -19,7 +19,7 @@ MEM_PROFILE=silicon_aware  make all   # emulador de memoria (modelo Python)
 make unit IVERILOG_BIN=~/iverilog12/bin   # usar otro Icarus en vez del del PATH
 ```
 `sim_build/` y `results/` se generan en memoria RAM, en `OUT` (por defecto
-`/tmp/riscv-vlsi/femto_UN/test`, o `/dev/shm/...` si `/tmp` no es tmpfs). Ver `../../sim_comun/README.md`.
+`/tmp/riscv-vlsi/femto_UN/test`, o `/dev/shm/...` si `/tmp` no es tmpfs). Ver `../../sim_common/README.md`.
 
 ## Resultados (esta versión del silicio)
 | Perfil de memoria | Pasan | Notas |

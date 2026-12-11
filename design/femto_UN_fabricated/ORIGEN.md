@@ -12,8 +12,9 @@ Copia exacta del repositorio **[cicamargoba/femto_UN](https://github.com/cicamar
 
 ## Reglas
 
-- **Esta carpeta no se modifica.** Es la referencia del diseño fabricado.
-- Las mejoras y correcciones se realizan en la carpeta [`disenos/vlsi/`](../vlsi/) o en las carpetas que se definan para cada objetivo.
+- **El RTL de `src/` no se modifica.** Es la referencia del diseño fabricado.
+- Solo se permiten cambios en los scripts de simulación (Makefiles y testbenches) para que corran con las versiones actuales de las herramientas. Cada cambio queda registrado en la sección de observaciones.
+- Las mejoras y correcciones se realizan en la carpeta [`design/vlsi/`](../vlsi/) o en las carpetas que se definan para cada objetivo.
 
 ## Observaciones
 

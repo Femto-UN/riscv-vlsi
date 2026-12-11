@@ -1,6 +1,6 @@
 # Pruebas del chip femto_UN fabricado
 
-Evidencias de las pruebas realizadas al chip femto_UN en la placa de demostración de Tiny Tapeout: fotos del montaje, capturas del analizador lógico y de las terminales, y las sesiones originales de PulseView. La descripción completa de cada prueba está en el informe técnico del proyecto, en [`informes/`](../../informes/). Las vistas del layout y el diagrama del RTL están en [`asic/femto_UN_ttsky25b/`](../../asic/femto_UN_ttsky25b/).
+Evidencias de las pruebas realizadas al chip femto_UN en la placa de demostración de Tiny Tapeout: fotos del montaje, capturas del analizador lógico y de las terminales, y las sesiones originales de PulseView. La descripción completa de cada prueba está en el informe técnico del proyecto, en [`reports/`](../../reports/). Las vistas del layout y el diagrama del RTL están en [`asic/femto_UN_ttsky25b/`](../../asic/femto_UN_ttsky25b/).
 
 Condiciones comunes a todas las pruebas:
 
@@ -13,9 +13,9 @@ Condiciones comunes a todas las pruebas:
 
 ```
 chip_femto_UN/
-├── fotos/                  Montaje físico
-├── capturas/
-│   ├── arranque_flash/     Primer arranque y Hello World
+├── photos/                 Montaje físico
+├── captures/
+│   ├── flash_boot/         Primer arranque y Hello World
 │   └── ram/                Prueba de la RAM y programa de mayúsculas
 └── pulseview/              Sesiones originales del analizador (.sr)
 ```
@@ -24,7 +24,7 @@ chip_femto_UN/
 
 | Montaje completo | Detalle |
 |---|---|
-| ![](fotos/montaje_general_numerado.jpg) | ![](fotos/montaje_detalle_numerado.jpg) |
+| ![](photos/montaje_general_numerado.jpg) | ![](photos/montaje_detalle_numerado.jpg) |
 
 (1) placa de demostración de Tiny Tapeout; (2) chip femto_UN sobre la placa adaptadora QFN; (3) adaptador USB-UART FTDI; (4) ESP32-C6, memoria flash emulada; (5) FM25V02 en su adaptador SOIC; (6) analizador lógico. Las fotos sin numerar están en la misma carpeta.
 

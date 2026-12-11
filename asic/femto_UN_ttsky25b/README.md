@@ -83,13 +83,13 @@ Valores de `stats/metrics.csv` del repositorio del shuttle.
 | Holgura de setup, esquina lenta (ss, 100 °C, 1,60 V) | −4,85 ns (peor caso) |
 | Potencia estimada, esquina típica | 6,58 mW |
 
-El precheck de Tiny Tapeout aprobó todas sus verificaciones. El reporte está en [`disenos/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/`](../../disenos/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/).
+El precheck de Tiny Tapeout aprobó todas sus verificaciones. El reporte está en [`design/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/`](../../design/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/).
 
 ## Verificación física y confirmación de fabricación
 
 ### DRC
 
-Reportes del precheck oficial de Tiny Tapeout en [`precheck_reports/`](../../disenos/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/).
+Reportes del precheck oficial de Tiny Tapeout en [`precheck_reports/`](../../design/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/).
 
 | Chequeo | Herramienta | Violaciones |
 |---|---|---|
@@ -116,7 +116,7 @@ Comparación con netgen entre la netlist del layout extraído y la netlist post-
 
 Los artefactos de la corrida oficial guardados en el repositorio no incluyen el reporte de LVS, por lo que este se tomó de una reproducción local del flujo con LibreLane 2.4.2 y `sky130A`, sobre el mismo commit fabricado (`baab83f`); se verificó que `femto.v` es idéntico al de la corrida oficial. Las métricas de antenas de la reproducción coinciden con las oficiales.
 
-Archivos en [`verificacion/`](verificacion/): `lvs.netgen.rpt` y `metrics_reproduccion_local.csv`.
+Archivos en [`verification/`](verification/): `lvs.netgen.rpt` y `metrics_reproduccion_local.csv`.
 
 ### Antenas y pines
 
@@ -126,13 +126,13 @@ Archivos en [`verificacion/`](verificacion/): `lvs.netgen.rpt` y `metrics_reprod
 ### Confirmación de fabricación
 
 - El diseño forma parte del shuttle TTSKY25b: su layout está en el repositorio oficial del shuttle, [`projects/tt_um_femto`](https://github.com/TinyTapeout/tinytapeout-sky-25b/tree/main/projects/tt_um_femto), y aparece en la [página del shuttle](https://tinytapeout.com/chips/ttsky25b/).
-- El chip fabricado se recibió montado en la placa de demostración de Tiny Tapeout y se probó en hardware: arranque desde la flash emulada, Hello World por UART, lectura y escritura de la RAM FM25V02 y programa de mayúsculas. Las evidencias están en [`pruebas/chip_femto_UN/`](../../pruebas/chip_femto_UN/).
+- El chip fabricado se recibió montado en la placa de demostración de Tiny Tapeout y se probó en hardware: arranque desde la flash emulada, Hello World por UART, lectura y escritura de la RAM FM25V02 y programa de mayúsculas. Las evidencias están en [`hardware_tests/chip_femto_UN/`](../../hardware_tests/chip_femto_UN/).
 
 ## Observaciones
 
 - Con la restricción de 25 ns el diseño cumple tiempos en las esquinas típica y rápida, pero no en la lenta (ss, 100 °C), donde requeriría un periodo cercano a 30 ns.
 - LibreLane reporta 20 redes con violaciones de antena después de insertar los diodos; el precheck no las marcó como bloqueantes.
-- La carpeta [`disenos/femto_UN_fabricado/`](../../disenos/femto_UN_fabricado/) corresponde al commit `b28ff83`, posterior a la fabricación. Respecto al commit fabricado (`baab83f`) solo difiere `src/MappedSPIFlash.v`.
+- La carpeta [`design/femto_UN_fabricated/`](../../design/femto_UN_fabricated/) corresponde al commit `b28ff83`, posterior a la fabricación. Respecto al commit fabricado (`baab83f`) solo difiere `src/MappedSPIFlash.v`.
 
 ## Fuentes
 

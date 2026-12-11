@@ -40,7 +40,7 @@ La entrada de IRQ se sincroniza con el reloj del sistema y el núcleo la atiende
 
 ```bash
 source ~/venvs/cocotb/bin/activate
-cd disenos/vlsi/tinytapeout
+cd design/vlsi/tinytapeout
 make cocotb
 make ver_cocotb   # formas de onda (en /tmp/riscv-vlsi/tinytapeout/cocotb/ o /dev/shm/...)
 ```

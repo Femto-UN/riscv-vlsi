@@ -1,8 +1,8 @@
 # Reportes de Gowin — femto_UN v2 en la Tang Primer 20K
 
-Reportes de síntesis y place & route de Gowin EDA para el procesador femto_UN v2 (bus SPI único e interrupciones) en la FPGA GW2A-LV18PG256C8/I7 de la Tang Primer 20K Dock. Corresponden al bitstream usado en la [prueba en hardware](../../../../../pruebas/fpga_tang20k_v2/).
+Reportes de síntesis y place & route de Gowin EDA para el procesador femto_UN v2 (bus SPI único e interrupciones) en la FPGA GW2A-LV18PG256C8/I7 de la Tang Primer 20K Dock. Corresponden al bitstream usado en la [prueba en hardware](../../../../../hardware_tests/fpga_tang20k_v2/).
 
-Se generan con `make bitstream` en `disenos/vlsi/femto_UN/fpga/`; Gowin los deja en `build/femto_tang20k/impl/`.
+Se generan con `make bitstream` en `design/vlsi/femto_UN/fpga/`; Gowin los deja en `build/femto_tang20k/impl/`.
 
 ## Resumen de recursos
 

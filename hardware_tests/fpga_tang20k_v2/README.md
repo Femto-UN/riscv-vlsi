@@ -2,8 +2,8 @@
 
 Prueba en hardware del procesador mejorado, con bus SPI único e interrupciones, implementado en una FPGA Sipeed Tang Primer 20K Dock. Las memorias son externas: un ESP32-C6 emula la flash y la RAM es una FM25V02. La UART se lee con un adaptador FTDI.
 
-- **Diseño y fuentes:** [`disenos/vlsi/femto_UN/fpga/`](../../disenos/vlsi/femto_UN/fpga/), donde están el top, los pines, los scripts de Gowin, el emulador de flash y la tabla completa de conexiones.
-- **Simulación previa del mismo programa:** prueba `test_programa_fpga` en [`disenos/vlsi/tinytapeout/`](../../disenos/vlsi/tinytapeout/README_cocotb.md).
+- **Diseño y fuentes:** [`design/vlsi/femto_UN/fpga/`](../../design/vlsi/femto_UN/fpga/), donde están el top, los pines, los scripts de Gowin, el emulador de flash y la tabla completa de conexiones.
+- **Simulación previa del mismo programa:** prueba `test_programa_fpga` en [`design/vlsi/tinytapeout/`](../../design/vlsi/tinytapeout/README_cocotb.md).
 
 ## Montaje
 
@@ -31,9 +31,9 @@ Todo el bus SPI va por el PMOD0 del Dock. SCK, MOSI y MISO son comunes a las dos
 
 ## Procedimiento
 
-1. Generar el programa con la simulación (`make cocotb` en `disenos/vlsi/tinytapeout`), que deja `build/cocotb/programa_fpga.bin`, y convertirlo en `firmware.h` con `bin2h.py`.
+1. Generar el programa con la simulación (`make cocotb` en `design/vlsi/tinytapeout`), que deja `build/cocotb/programa_fpga.bin`, y convertirlo en `firmware.h` con `bin2h.py`.
 2. Cargar el emulador de flash en el ESP32-C6 (`esp32_flash_emu/`).
-3. Generar y cargar el bitstream desde `disenos/vlsi/femto_UN/fpga/` con `make bitstream` y `make prog`.
+3. Generar y cargar el bitstream desde `design/vlsi/femto_UN/fpga/` con `make bitstream` y `make prog`.
 4. Abrir la UART con `minicom -b 115200 -D /dev/ttyUSB0`.
 5. Presionar S0 para reiniciar y S1 para generar interrupciones.
 
@@ -48,7 +48,7 @@ Al arrancar, el procesador lee el programa de la flash emulada, escribe la frase
     IRQ 2
     ...
 
-![Salida en minicom](capturas/minicom_fpga_irq.webp)
+![Salida en minicom](captures/minicom_fpga_irq.webp)
 
 Esto confirma en hardware que:
 - la lectura de la flash por el bus único funciona (el programa arranca y corre);
@@ -72,5 +72,5 @@ Esto confirma en hardware que:
 
 ## Pendiente
 
-- [ ] `fotos/`: fotos del montaje (Tang, ESP32-C6, FM25V02 y FTDI).
+- [ ] `photos/`: fotos del montaje (Tang, ESP32-C6, FM25V02 y FTDI).
 - [ ] `pulseview/`: capturas y sesión de PulseView del bus SPI durante la prueba.

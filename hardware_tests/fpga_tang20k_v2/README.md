@@ -3,7 +3,7 @@
 Prueba en hardware del procesador mejorado, con bus SPI único e interrupciones, implementado en una FPGA Sipeed Tang Primer 20K Dock. Las memorias son externas: un ESP32-C6 emula la flash y la RAM es una FM25V02. La UART se lee con un adaptador FTDI.
 
 - **Diseño y fuentes:** [`design/vlsi/femto_UN/fpga/`](../../design/vlsi/femto_UN/fpga/), donde están el top, los pines, los scripts de Gowin, el emulador de flash y la tabla completa de conexiones.
-- **Simulación previa del mismo programa:** prueba `test_programa_fpga` en [`design/vlsi/tinytapeout/`](../../design/vlsi/tinytapeout/README_cocotb.md).
+- **Simulación previa del mismo programa:** prueba `test_programa_fpga`, explicada en el [capítulo 4 de la guía](../../docs/guide/04_cocotb.md).
 
 ## Montaje
 

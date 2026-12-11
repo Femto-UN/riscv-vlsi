@@ -1,60 +1,48 @@
 # riscv-vlsi
 
-Diseño, verificación e implementación de microcontroladores RISC-V y flujos de diseño digital, en la Universidad Nacional de Colombia.
-
-El punto de partida es **femto_UN**, un microcontrolador basado en el núcleo RISC-V [FemtoRV32 Quark](https://github.com/BrunoLevy/learn-fpga) (RV32I) de Bruno Levy, diseñado por el profesor Carlos Iván Camargo Bareño y **fabricado** en el shuttle **TTSKY25b** de [Tiny Tapeout](https://tinytapeout.com/chips/ttsky25b/) sobre el proceso SkyWater 130 nm. El procesador lee su programa desde una memoria flash SPI externa, usa una RAM SPI externa y se comunica por UART.
+**femto_UN** es un procesador RISC-V que se diseñó, se simuló y se **fabricó como chip real** con [Tiny Tapeout](https://tinytapeout.com/chips/ttsky25b/) (SkyWater 130 nm), en la Universidad Nacional de Colombia. Este repositorio enseña a hacer todo ese camino **solo con herramientas libres**, desde Windows, Ubuntu o Debian.
 
 ![Layout 3D del femto_UN fabricado](asic/femto_UN_ttsky25b/img/vista_general_3d.png)
 
-## Resultados
+## Empieza aquí
 
-- **Diseño fabricado:** diagrama del RTL, vistas 2D y 3D del layout y métricas de implementación → [`asic/femto_UN_ttsky25b/`](asic/femto_UN_ttsky25b/)
-- **El chip funciona en hardware:** arranque con flash emulada, `Hello World from femto UN` por UART y lectura, escritura y persistencia en una RAM FM25V02 → [`hardware_tests/chip_femto_UN/`](hardware_tests/chip_femto_UN/)
-- **Informe técnico de las pruebas** → [PDF](reports/femto_UN_tests/informe_pruebas_femto_UN.pdf) · [fuentes](reports/femto_UN_tests/)
+Los pasos van en orden y cada uno lleva a un capítulo de la guía.
 
-## Guía paso a paso
+| Paso | Qué se hace | Capítulo |
+|:---:|---|---|
+| 1 | Instalar las herramientas | [Instalación](docs/guide/01_instalacion.md) |
+| 2 | Simular el procesador y ver "Hello World" | [Simulación](docs/guide/02_simulacion.md) |
+| 3 | Mirar las señales por dentro | [GTKWave](docs/guide/03_gtkwave.md) |
+| 4 | Probar el procesador automáticamente con Python | [cocotb](docs/guide/04_cocotb.md) |
+| 5 | Simular los periféricos (multiplicador, divisor, memorias) | [Periféricos](docs/guide/05_perifericos.md) |
+| 6 | Convertir el diseño en compuertas | [Síntesis](docs/guide/06_sintesis.md) |
+| 7 | Cargarlo en la FPGA Tang Primer 20K | [FPGA](docs/guide/07_fpga.md) |
+| 8 | Generar el layout del chip (GDS) | [Tiny Tapeout](docs/guide/08_gds.md) |
 
-Para instalar las herramientas y aprender a simular, sintetizar e implementar el procesador en Windows (WSL), Ubuntu o Debian: **[guía del flujo de diseño](docs/guide/README.md)**.
+Para comprobar que todo quedó instalado: `bash docs/guide/verificar_entorno.sh`.
 
-## Estado por objetivo
+## Lo que ya se logró
 
-| Objetivo | Issue | Dónde | Estado |
-|---|---|---|---|
-| OE1. Entorno de verificación open-source | [#9](https://github.com/Femto-UN/riscv-vlsi/issues/9) | [`design/vlsi/`](design/vlsi/) | Simulaciones con Icarus Verilog y cocotb existentes; falta documentarlas y recopilar sus resultados |
-| OE2. Microcontrolador RISC-V con periféricos | [#10](https://github.com/Femto-UN/riscv-vlsi/issues/10) | [`design/`](design/) | RTL fabricado documentado; falta el documento de arquitectura, subir las mejoras (bus SPI compartido e interrupciones) y los reportes de síntesis |
-| OE3. Documentación y material educativo | [#11](https://github.com/Femto-UN/riscv-vlsi/issues/11) | [`reports/`](reports/) | Informe de pruebas publicado ([PDF](reports/femto_UN_tests/informe_pruebas_femto_UN.pdf)); falta el inventario del material educativo |
-| OE4. Implementación y validación en FPGA | [#12](https://github.com/Femto-UN/riscv-vlsi/issues/12) | — | Pendiente de subir el flujo y las pruebas en la Tang Primer 20K |
-| OE5. Fabricación con Tiny Tapeout | [#13](https://github.com/Femto-UN/riscv-vlsi/issues/13) | [`asic/`](asic/), [`hardware_tests/`](hardware_tests/) | Diseño fabricado y pruebas del chip documentados; falta el reporte de DRC/LVS |
-| OE6. Revisión del área de electrónica digital | [#14](https://github.com/Femto-UN/riscv-vlsi/issues/14) | — | A cargo del equipo docente |
+- **El chip se fabricó:** layout, vistas 3D y métricas → [`asic/femto_UN_ttsky25b/`](asic/femto_UN_ttsky25b/)
+- **El chip funciona:** imprime "Hello World" por la UART y lee y escribe una memoria RAM externa → [`hardware_tests/chip_femto_UN/`](hardware_tests/chip_femto_UN/)
+- **Versión mejorada en FPGA:** un solo bus SPI e interrupciones, probada en la Tang Primer 20K → [`hardware_tests/fpga_tang20k_v2/`](hardware_tests/fpga_tang20k_v2/)
+- **Informe técnico de las pruebas** → [PDF](reports/femto_UN_tests/informe_pruebas_femto_UN.pdf)
 
-El avance detallado de cada objetivo y sus actividades está en el Project [RISC-V Desarrollo y Seguimiento](https://github.com/orgs/Femto-UN/projects/2).
+## ¿Dónde está cada cosa?
 
-## Estructura del repositorio
-
-```
-riscv-vlsi/
-├── design/                   Código RTL de los procesadores
-│   ├── femto_UN_fabricated/  Diseño enviado a fabricación (referencia)
-│   └── vlsi/                 Base para las mejoras del procesador
-├── asic/                     Fabricación con Tiny Tapeout
-│   └── femto_UN_ttsky25b/    Layout, vistas 3D, RTL y métricas del diseño fabricado
-├── hardware_tests/           Pruebas en hardware real
-│   └── chip_femto_UN/        Fotos, capturas y sesiones de PulseView
-├── reports/                  Documentos técnicos
-└── docs/                     Guía del flujo de diseño y guía de colaboración
-```
-
-| Carpeta | Contenido |
+| Carpeta | Qué hay |
 |---|---|
-| [`design/`](design/) | Código RTL: el diseño fabricado y la base para las mejoras |
-| [`asic/`](asic/) | Fabricación con Tiny Tapeout |
-| [`hardware_tests/`](hardware_tests/) | Pruebas en hardware real |
+| [`docs/guide/`](docs/guide/) | La guía paso a paso |
+| [`design/`](design/) | El código Verilog: el diseño fabricado, la versión mejorada y los ejemplos de FPGA |
+| [`asic/`](asic/) | El chip fabricado con Tiny Tapeout |
+| [`hardware_tests/`](hardware_tests/) | Pruebas en hardware real: fotos, capturas y analizador lógico |
 | [`reports/`](reports/) | Informes técnicos |
-| [`docs/`](docs/) | [Guía del flujo de diseño](docs/guide/README.md) y guía de colaboración |
+
+Estado de los objetivos del proyecto: [`docs/objetivos.md`](docs/objetivos.md).
 
 ## Cómo colaborar
 
-El trabajo se organiza con el flujo **Issue → Rama → Pull Request → Revisión → Integración en `main`**, descrito en la [guía de colaboración](docs/flujo_colaboracion.md). Cada actividad es un sub-issue de su objetivo en el [Project](https://github.com/orgs/Femto-UN/projects/2).
+Cada actividad se trabaja como **Issue → Rama → Pull Request → Revisión → `main`**. Ver la [guía de colaboración](docs/flujo_colaboracion.md) y el [Project](https://github.com/orgs/Femto-UN/projects/2).
 
 ## Créditos
 

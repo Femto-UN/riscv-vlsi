@@ -494,6 +494,10 @@ bash docs/guide/verificar_entorno.sh
 
 Al final muestra un resumen: `OK` para lo que funciona, `FALTA` para lo que no está instalado y `ERROR` para lo que está pero falla. Las herramientas marcadas como opcionales solo hacen falta para la parte del flujo que las usa.
 
+Tarda cerca de dos minutos. Resultado en Windows 11 + WSL (Ubuntu 26.04) con las secciones 1.2 a 1.6 y 1.9 instaladas; Gowin, Docker y netlistsvg aparecen como `FALTA (opcional)` porque todavía no se necesitan:
+
+![Resultado de verificar_entorno.sh](img/cap01/14_verificar_entorno.png)
+
 ---
 
 ## 1.11 Problemas frecuentes

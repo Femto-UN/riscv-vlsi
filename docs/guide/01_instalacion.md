@@ -38,7 +38,7 @@ Los pasos se hacen en orden. Cada sección indica cómo comprobar que quedó bie
 
 Las simulaciones no necesitan Docker, Gowin ni el PDK. Para empezar basta con las secciones 1.2 a 1.6; las demás se instalan cuando se llegue a esa parte del flujo.
 
-**Versiones probadas:** todas las simulaciones del repositorio funcionan con Icarus Verilog 12 y 13 (ver [`design/RESULTADOS_SIMULACION.md`](../../design/RESULTADOS_SIMULACION.md)). Se recomienda **Ubuntu 24.04** o **Debian 12/13**: traen Python 3.11 o superior, que es lo que pide el flujo de Tiny Tapeout.
+**Versiones probadas:** todas las simulaciones del repositorio funcionan con Icarus Verilog 12 y 13 (ver [`design/RESULTADOS_SIMULACION.md`](../../design/RESULTADOS_SIMULACION.md)). Se recomienda **Ubuntu 24.04 o 26.04** o **Debian 12/13**: traen Python 3.11 o superior, que es lo que pide el flujo de Tiny Tapeout. La guía se probó en Windows 11 con WSL 3.0.5 y **Ubuntu 26.04.1 LTS** (Python 3.14).
 
 ---
 
@@ -49,23 +49,39 @@ Las simulaciones no necesitan Docker, Gowin ni el PDK. Para empezar basta con la
 WSL (Windows Subsystem for Linux) ejecuta un Ubuntu real dentro de Windows. Todo el resto de la guía se hace **dentro de esa terminal de Ubuntu**, igual que en un computador con Linux.
 
 1. Abrir **PowerShell como administrador** (clic derecho en el menú Inicio → *Terminal (Administrador)*).
-2. Instalar WSL con Ubuntu 24.04:
+2. Instalar WSL con Ubuntu (instala la última versión LTS; en diciembre de 2026 es la 26.04):
 
    ```powershell
-   wsl --install -d Ubuntu-24.04
+   wsl --install -d Ubuntu
    ```
 
+   Para una versión concreta se usa su nombre, por ejemplo `wsl --install -d Ubuntu-24.04`. `wsl --list --online` muestra las disponibles.
+
 3. Reiniciar Windows si lo pide.
-4. Abrir **Ubuntu 24.04** desde el menú Inicio. La primera vez pide un nombre de usuario y una contraseña para Linux (la contraseña se usa con `sudo`).
+4. Abrir **Ubuntu** desde el menú Inicio. La primera vez pide un nombre de usuario y una contraseña para Linux (la contraseña se usa con `sudo`).
 5. Comprobar que es WSL 2:
 
    ```powershell
+   wsl --version
    wsl -l -v
    ```
 
-   La columna `VERSION` debe decir `2`. Si dice `1`: `wsl --set-version Ubuntu-24.04 2`.
+   Resultado esperado (los números pueden ser más nuevos):
 
-> **Archivos entre Windows y Ubuntu.** Los archivos de Ubuntu se ven desde el Explorador de Windows en `\\wsl$\Ubuntu-24.04\home\<usuario>`. Se recomienda trabajar siempre dentro de `/home/<usuario>` (no en `/mnt/c/...`): ahí las simulaciones corren mucho más rápido.
+   ```text
+   Versión de WSL: 3.0.5.0
+   Versión de kernel: 6.18.58.1-1
+   Versión de WSLg: 1.0.79
+   ...
+     NAME      STATE           VERSION
+   * Ubuntu    Running         2
+   ```
+
+   La columna `VERSION` debe decir `2`. Si dice `1`: `wsl --set-version Ubuntu 2` (con el nombre que aparezca en la columna `NAME`).
+
+   ![wsl --version y wsl -l -v en PowerShell](img/cap01/01_powershell_wsl.png)
+
+> **Archivos entre Windows y Ubuntu.** Los archivos de Ubuntu se ven desde el Explorador de Windows en `\\wsl$\Ubuntu\home\<usuario>`. Se recomienda trabajar siempre dentro de `/home/<usuario>` (no en `/mnt/c/...`): ahí las simulaciones corren mucho más rápido.
 
 > **Ventanas gráficas.** En Windows 10 (21H2 o superior) y Windows 11, WSL abre programas gráficos como GTKWave sin configurar nada (WSLg). Si GTKWave no abre, actualizar WSL con `wsl --update` desde PowerShell.
 
@@ -86,11 +102,26 @@ sudo apt install -y build-essential git make curl wget xz-utils \
 | `curl`, `wget`, `xz-utils` | Descargar y descomprimir las herramientas |
 | `python3`, `python3-venv`, `python3-pip` | Entornos de Python para cocotb y Tiny Tapeout |
 
-Comprobar la versión de Python (debe ser 3.11 o superior para el flujo de Tiny Tapeout):
+Comprobar la versión de Ubuntu y de Python (debe ser 3.11 o superior para el flujo de Tiny Tapeout):
 
 ```bash
+lsb_release -a
 python3 --version
 ```
+
+Resultado esperado en Ubuntu 26.04:
+
+```text
+Distributor ID: Ubuntu
+Description:    Ubuntu 26.04.1 LTS
+Release:        26.04
+Codename:       resolute
+Python 3.14.4
+```
+
+Si `apt install` responde `is already the newest version`, el paquete ya estaba instalado y no hay que hacer nada más.
+
+![lsb_release y python3 en Ubuntu](img/cap01/02_ubuntu_paquetes.png)
 
 ---
 

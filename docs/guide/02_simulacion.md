@@ -67,7 +67,7 @@ La salida tiene cinco partes:
 | `vvp .../sim.vvp +vcd=...` | **Ejecución.** `vvp` corre la simulación ciclo a ciclo. |
 | `VCD info: dumpfile ... opened for output.` | Se abrió el archivo de formas de onda (`.vcd`), donde se guardan las señales para verlas después en GTKWave. |
 | `VCD warning: array word ... will conflict with an escaped identifier.` | Aviso de Icarus por guardar memorias (el banco de registros y la RAM) en el VCD. Es normal y no afecta nada. |
-| `Hello WorldHello World` | Lo que el procesador envía por la UART. El programa repite la frase sin parar. |
+| `Hello WorldHello WorldH` | Lo que el procesador envía por la UART (lo imprime `femto.v`). El programa repite la frase sin parar hasta que la simulación termina. |
 | `[tb_limite] OK: llegó "Hello World" (22 caracteres en total), terminó en 97003 ciclos` | **El resultado.** Llegó el texto esperado; la simulación terminó sola. |
 | `Formas de onda: /tmp/.../tt_um_femto_TB.vcd (make ver)` | Dónde quedó el VCD. `make ver` lo abre en GTKWave ([capítulo 3](03_gtkwave.md)). |
 
@@ -229,6 +229,10 @@ li    t3, 0x6D654620        # " Fem"
 li    t3, 0x00216F74        # "to!" y el 0 final
 ```
 
+Con `nano test_ram_load.S` se edita en la misma terminal: **Ctrl + O** y Enter guarda, **Ctrl + X** sale. Los comentarios (`# "Hell"`) no cambian el programa; se pueden actualizar o dejar así.
+
+![Las tres palabras cambiadas en nano](img/cap02/02_nano.png)
+
 **3. Compilar.** Genera el `.hex` nuevo y lo copia a `tinytapeout/` (compilador del [capítulo 1, sección 1.6](01_instalacion.md#16-compilador-risc-v)):
 
 ```bash
@@ -247,17 +251,22 @@ make sim
 [tb_limite] ERROR: se esperaba "Hello World" y llegó "Hola Femto!" (97003 ciclos)
 ```
 
-![El testbench detecta que el texto cambió](img/cap02/02_error.png)
+![El testbench detecta que el texto cambió](img/cap02/03_error.png)
 
 Eso es lo que hace un buen testbench: comprueba el resultado solo, sin que haya que mirarlo.
 
-**5. Actualizar lo esperado.** En `tt_um_femto_TB.v`, cambiar `"Hello World"` por `"Hola Femto!"` en `TEXTO_ESPERADO` y simular otra vez:
+**5. Actualizar lo esperado.** En `tt_um_femto_TB.v`, cambiar `"Hello World"` por `"Hola Femto!"` en la línea de `TEXTO_ESPERADO` y simular otra vez. `Hello World` también aparece en un comentario más arriba; para ir directo a la línea correcta, en `nano` se busca con **Ctrl + W** el texto `= "Hello`:
+
+```verilog
+  localparam [8*64-1:0] TEXTO_ESPERADO = "Hola Femto!";
+```
+
 
 ```text
 [tb_limite] OK: llegó "Hola Femto!" (22 caracteres en total), terminó en 97003 ciclos
 ```
 
-![Ejercicio terminado](img/cap02/03_ejercicio.png)
+![Ejercicio terminado](img/cap02/04_ejercicio.png)
 
 Si el mensaje nuevo tiene otro largo, se cambia también `BYTES_OBJETIVO` (la cantidad de caracteres) y se agregan o quitan palabras en el programa: la última siempre debe llevar un byte `00` para marcar el final.
 

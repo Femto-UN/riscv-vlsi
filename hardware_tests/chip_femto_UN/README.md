@@ -1,12 +1,12 @@
 # Pruebas del chip femto_UN fabricado
 
-Evidencias de las pruebas realizadas al chip femto_UN en la placa de demostración de Tiny Tapeout: fotos del montaje, capturas del analizador lógico y de las terminales, y las sesiones originales de PulseView. La descripción completa de cada prueba está en el informe técnico del proyecto, en [`reports/`](../../reports/). Las vistas del layout y el diagrama del RTL están en [`asic/femto_UN_ttsky25b/`](../../asic/femto_UN_ttsky25b/).
+Evidencias de las pruebas realizadas al chip femto_UN en la placa de demostración de Tiny Tapeout, con la placa de pruebas femto_UN tester: fotos del montaje, capturas del analizador lógico y de las terminales, y las sesiones originales de PulseView. La descripción completa de cada prueba está en el informe técnico del proyecto, en [`reports/`](../../reports/). Las vistas del layout y el diagrama del RTL están en [`asic/femto_UN_ttsky25b/`](../../asic/femto_UN_ttsky25b/).
 
 Condiciones comunes a todas las pruebas:
 
 - Reloj del procesador en **100 kHz**, configurado desde la consola de la placa de demostración (`mpremote`).
-- Memoria de programa: **ESP32-C6** como flash SPI emulada.
-- Memoria RAM: **FM25V02** (F-RAM SPI de 32 KB).
+- Memoria de programa: flash SPI **ZD25WQ16B** de la placa femto_UN tester, grabada con un programador CH341A y `flashrom`.
+- Memoria RAM: **FM25V02** (F-RAM SPI de 32 KB) de la placa femto_UN tester.
 - UART a **481 baudios**, leída con un adaptador FTDI y `minicom`.
 
 ## Contenido
@@ -22,28 +22,28 @@ chip_femto_UN/
 
 ## Montaje
 
-| Montaje completo | Detalle |
-|---|---|
-| ![](photos/montaje_general_numerado.jpg) | ![](photos/montaje_detalle_numerado.jpg) |
+La placa [femto_UN tester v1.0](https://github.com/dmejiaho/femto_UN_versiones/tree/main/placa_tester) va conectada a los tres conectores PMOD de la placa de demostración. Lleva la flash, la RAM, el conector de la UART (J_UART) y puntos de prueba en los dos buses SPI, donde se conecta el analizador lógico.
 
-(1) placa de demostración de Tiny Tapeout; (2) chip femto_UN sobre la placa adaptadora QFN; (3) adaptador USB-UART FTDI; (4) ESP32-C6, memoria flash emulada; (5) FM25V02 en su adaptador SOIC; (6) analizador lógico. Las fotos sin numerar están en la misma carpeta.
+| Montaje | Placa tester |
+|---|---|
+| ![](photos/montaje_placa_tester.jpg) | ![](photos/placa_tester.png) |
 
 ### Conexiones
 
-| Interfaz | Señal | Pin del chip | Destino |
-|---|---|---|---|
-| Flash (ESP32-C6) | CS | `uo[2]` | GPIO7 |
-| | CLK | `uo[5]` | GPIO6 |
-| | MOSI | `uo[0]` | GPIO5 |
-| | MISO | `ui[0]` | GPIO4 |
-| RAM (FM25V02) | CS | `uo[3]` | CS |
-| | CLK | `uo[4]` | SCK |
-| | MOSI | `uo[1]` | SI |
-| | MISO | `ui[1]` | SO |
-| UART (FTDI) | TXD | `uo[7]` | RXD |
-| | RXD | `ui[2]` | TXD |
+| Interfaz | Señal | Pin del chip | Destino | Punto de prueba |
+|---|---|---|---|---|
+| Flash (ZD25WQ16B) | CS | `uo[2]` | /CS (pin 1) | TP3 |
+| | CLK | `uo[5]` | CLK (pin 6) | TP4 |
+| | MOSI | `uo[0]` | DI (pin 5) | TP5 |
+| | MISO | `ui[0]` | DO (pin 2) | TP6 |
+| RAM (FM25V02) | CS | `uo[3]` | /S (pin 1) | TP10 |
+| | CLK | `uo[4]` | C (pin 6) | TP9 |
+| | MOSI | `uo[1]` | SI (pin 5) | TP8 |
+| | MISO | `ui[1]` | Q (pin 2) | TP7 |
+| UART (FTDI) | TXD | `uo[7]` | J_UART pin 2 | TP12 |
+| | RXD | `ui[2]` | J_UART pin 1 | TP11 |
 
-## Prueba 1: arranque con la flash emulada y Hello World
+## Prueba 1: arranque desde la flash y Hello World
 
 | Archivo | Qué muestra |
 |---|---|
@@ -78,8 +78,8 @@ Se abren con PulseView (*File → Open*). Todas se tomaron a 1 MHz.
 
 | Archivo | Duración | Canales | Contenido |
 |---|---|---|---|
-| `ESP_32_FLASH_TX.sr` | 2 s | D0 MISO, D1 MOSI, D2 CLK, D3 CS, D4 TX | Bus de la flash y UART durante el Hello World |
+| `FLASH_TX.sr` | 2 s | D0 MISO, D1 MOSI, D2 CLK, D3 CS, D4 TX | Bus de la flash y UART durante el Hello World |
 | `RAM_1.sr` | 10 s | D0 CS, D1 MISO, D2 MOSI, D3 CLK | Bus de la RAM durante `ram_test.S` |
 | `RAM_HOLA.sr` | 6 s | D0 CS, D1 MISO, D2 MOSI, D3 CLK | Bus de la RAM al escribir `hola` con el programa de mayúsculas |
 
-Para decodificar, se agrega el decodificador SPI (modo 0, CS activo en bajo) y, en `ESP_32_FLASH_TX.sr`, el decodificador UART a 481 baudios sobre TX.
+Para decodificar, se agrega el decodificador SPI (modo 0, CS activo en bajo) y, en `FLASH_TX.sr`, el decodificador UART a 481 baudios sobre TX.

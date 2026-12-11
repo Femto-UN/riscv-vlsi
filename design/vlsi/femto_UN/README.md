@@ -38,35 +38,9 @@ La entrada de IRQ se sincroniza con el reloj del sistema y el núcleo la atiende
 
 ## Verificación
 
-```bash
-source ~/venvs/cocotb/bin/activate
-cd design/vlsi/tinytapeout
-make cocotb
-make ver_cocotb   # formas de onda (en /tmp/riscv-vlsi/tinytapeout/cocotb/ o /dev/shm/...)
-```
-
-Resultado: **10/10 pruebas aprobadas** (Icarus Verilog 12, cocotb 2, reloj de 24 MHz).
-
-| # | Prueba | Qué verifica |
-|---|---|---|
-| 1 | `execute_lui_from_cocotb_spi_flash` | Arranque y primera instrucción leída de la flash |
-| 2 | `test_hello_world` | Una letra por registro (x10–x31), la frase escrita en la RAM y enviada por la UART |
-| 3 | `test_alu` | Operaciones aritméticas y lógicas |
-| 4 | `test_saltos` | Saltos y ramificaciones |
-| 5 | `test_cargas_flash` | Cargas de datos desde la flash |
-| 6 | `test_ram` | Lectura y escritura en la RAM, incluida la última palabra (0x7FFC), con la secuencia WREN + WRITE |
-| 7 | `test_uart_tx` | Transmisión por la UART |
-| 8 | `test_uart_rx` | Recepción por la UART, almacenamiento en la RAM y retransmisión |
-| 9 | `test_interrupcion` | Atención de la IRQ por flanco |
-| 10 | `test_programa_fpga` | Ejecuta el programa de la prueba en FPGA y genera `build/cocotb/programa_fpga.bin` |
-
-En todas las pruebas se revisa además que:
-- los dos CS nunca estén activos al mismo tiempo;
-- el CS permanezca en alto al menos `SPI_DIV` ciclos entre tramas.
-
-## Testbench en Verilog
-
-`make sim` simula el SoC con la flash y la RAM (modelo FM25V02, dirección de 2 bytes) en el bus único. El programa `firmware_flash.hex` escribe `Hello World ` en la RAM, lo lee y lo envía por la UART; la simulación termina cuando se reciben esos 12 bytes, más un margen (unos 102 000 ciclos). `make ver` abre las formas de onda.
+- **cocotb:** 10/10 pruebas con el bus único, las interrupciones y la UART. Cómo correrlas y qué verifica cada una: [capítulo 4 de la guía](../../../docs/guide/04_cocotb.md).
+- **Testbench en Verilog:** `make sim` en `design/vlsi/tinytapeout` simula el SoC con la flash y la RAM en el bus único: [capítulo 2 de la guía](../../../docs/guide/02_simulacion.md).
+- **FPGA:** el mismo diseño en la Tang Primer 20K: [capítulo 7 de la guía](../../../docs/guide/07_fpga.md).
 
 ## Limitaciones
 

@@ -290,7 +290,7 @@ arduino-cli core install esp32:esp32 --additional-urls https://espressif.github.
 
 ## 1.8 Entorno de Tiny Tapeout (GDS)
 
-El GDS es el archivo con el layout del chip, el que se envía a fabricar. Lo genera **LibreLane** (antes OpenLane 2), que ejecuta síntesis, ubicación de celdas, ruteo y verificaciones (DRC, LVS) sobre el PDK **sky130A** de SkyWater 130 nm. Tiny Tapeout lo maneja con sus scripts `tt-support-tools` y corre LibreLane dentro de **Docker**.
+El GDS es el archivo con el layout del chip, el que se envía a fabricar. Lo genera **LibreLane** (antes OpenLane 2) con el PDK **sky130A** de SkyWater 130 nm, dentro de **Docker**. Esta sección solo instala el entorno; cómo generar el GDS se explica en el [capítulo 8](08_gds.md).
 
 ### Docker
 
@@ -309,9 +309,9 @@ Debe imprimir `Hello from Docker!` sin pedir `sudo`.
 
 > En WSL, Docker funciona porque Ubuntu 24.04 trae `systemd` activado. Si `docker run` responde que no encuentra el servicio, ejecutar `sudo systemctl enable --now docker`.
 
-### Opción A: entorno del chip fabricado (TTSKY25b)
+### Entorno del chip fabricado (TTSKY25b)
 
-El script [`design/vlsi/Docs/create_SDK_TinyTapeOut.sh`](../../design/vlsi/Docs/create_SDK_TinyTapeOut.sh) reproduce exactamente el entorno con el que se fabricó `tt_um_femto` en el shuttle TTSKY25b: LibreLane 2.4.2, la misma versión de `tt-support-tools` y del PDK, y el commit fabricado del proyecto (`cicamargoba/femto_UN` en `baab83f`). Instala lo que falte (paquetes y Docker) y deja todo en `~/ttsky25b-sdk/docker/`.
+El script [`design/vlsi/Docs/create_SDK_TinyTapeOut.sh`](../../design/vlsi/Docs/create_SDK_TinyTapeOut.sh) prepara exactamente el entorno con el que se fabricó `tt_um_femto` en el shuttle TTSKY25b (LibreLane 2.4.2, la misma versión de `tt-support-tools` y del PDK). Instala lo que falte y deja todo en `~/ttsky25b-sdk/docker/`:
 
 ```bash
 cd ~/riscv-vlsi/design/vlsi/Docs
@@ -321,59 +321,11 @@ cd ~/riscv-vlsi/design/vlsi/Docs
 
 Si el script instala Docker, pide cerrar la sesión y volver a ejecutar el mismo comando. El primer `setup` descarga el PDK y la imagen de LibreLane (varios GB) y puede tardar bastante.
 
-Generar el GDS (unos 15 a 30 minutos según el computador):
-
-```bash
-./create_SDK_TinyTapeOut.sh docker run
-```
-
-Al terminar, el script indica dónde quedaron los resultados:
-
-| Resultado | Ruta |
-|---|---|
-| GDS final | `~/ttsky25b-sdk/docker/femto_UN/runs/wokwi/final/gds/tt_um_femto.gds` |
-| Netlist post-layout (con alimentación) | `~/ttsky25b-sdk/docker/femto_UN/runs/wokwi/final/pnl/tt_um_femto.pnl.v` |
-| Carpeta completa de la corrida | `~/ttsky25b-sdk/docker/femto_UN/runs/wokwi/` |
-| Archivos de envío a Tiny Tapeout | `~/ttsky25b-sdk/docker/femto_UN/tt_submission/` |
-
-### Opción B: entorno actual de Tiny Tapeout (cualquier proyecto)
-
-Para un proyecto nuevo o una versión mejorada del procesador, se sigue la [guía oficial de Tiny Tapeout](https://tinytapeout.com/guides/local-hardening). El proyecto debe tener la estructura de Tiny Tapeout (`info.yaml`, `src/`, `test/`). Con `~/mi_proyecto` como ejemplo:
-
-```bash
-# 1. Herramientas de Tiny Tapeout dentro del proyecto
-cd ~/mi_proyecto
-git clone https://github.com/TinyTapeout/tt-support-tools tt
-
-# 2. Entorno de Python
-mkdir -p ~/ttsetup
-python3 -m venv ~/ttsetup/venv
-source ~/ttsetup/venv/bin/activate
-pip install -r ~/mi_proyecto/tt/requirements.txt
-
-# 3. PDK y versión de LibreLane
-export PDK_ROOT=~/ttsetup/pdk
-export PDK=sky130A
-export LIBRELANE_TAG=3.0.17
-pip install librelane==$LIBRELANE_TAG
-
-# 4. Configuración y GDS
-./tt/tt_tool.py --pdk $PDK --create-user-config
-./tt/tt_tool.py --pdk $PDK --harden
-```
-
-La versión de LibreLane depende del shuttle. Para TTSKY25b es `2.4.2`. Para otros shuttles se busca `librelane-version` en el `action.yml` de [`tt-gds-action`](https://github.com/TinyTapeout/tt-gds-action) en la etiqueta del shuttle. La guía oficial indica la versión vigente.
-
-En cada terminal nueva se repiten las tres líneas `export` y `source ~/ttsetup/venv/bin/activate` antes de volver a generar el GDS.
-
-### Imagen PNG del layout
+### Paquetes para la imagen del layout
 
 ```bash
 sudo apt install -y librsvg2-bin pngquant
-./tt/tt_tool.py --pdk $PDK --create-png     # genera gds_render.png
 ```
-
-La simulación del netlist post-layout y la visualización del layout en KLayout se explican en el capítulo de implementación.
 
 ---
 
@@ -464,7 +416,7 @@ Al final muestra un resumen: `OK` para lo que funciona, `FALTA` para lo que no e
 | `cocotb-config: command not found` o `No module named cocotb` | El entorno de cocotb no está activo. Escribir `cocotb` (o `source ~/venvs/cocotb/bin/activate`). |
 | GTKWave no abre en WSL | Actualizar WSL: `wsl --update` en PowerShell y luego `wsl --shutdown`. Requiere Windows 10 21H2 o Windows 11. |
 | `riscv32-unknown-elf-gcc: command not found` al compilar firmware | Falta indicar el prefijo de xPack: `make CROSS=riscv-none-elf`. |
-| `gw_sh` falla al cargar Qt o `libfreetype` | Gowin trae bibliotecas propias que chocan con las del sistema. Probar `QT_QPA_PLATFORM=minimal` y `LD_LIBRARY_PATH=$HOME/gowin/IDE/lib`. Más detalle en [`docs/toolchain.md`](../toolchain.md). |
+| `gw_sh` falla al cargar Qt o `libfreetype` | Gowin trae bibliotecas propias que chocan con las del sistema. Probar `QT_QPA_PLATFORM=minimal` y `LD_LIBRARY_PATH=$HOME/gowin/IDE/lib`. Más detalle en el [anexo de Fedora](anexo_fedora.md). |
 | openFPGALoader: `unable to open ftdi device` | La placa no está en Linux: en WSL repetir el `usbipd attach` y comprobar con `lsusb \| grep 0403` (`sudo apt install usbutils`); en Linux, revisar la regla de `udev` (sección 1.9). |
 | `There is no WSL 2 distribution running` | Abrir una ventana de Ubuntu antes del `usbipd attach`. |
 | `Device is not shared` | Repetir el `usbipd bind` en PowerShell como administrador. Si sigue igual con el dispositivo en estado *Persisted*: `usbipd unbind --guid <GUID>` y volver a hacer el `bind`. |
@@ -473,4 +425,4 @@ Al final muestra un resumen: `OK` para lo que funciona, `FALTA` para lo que no e
 | `permission denied ... docker.sock` | El usuario no está en el grupo `docker`. Ejecutar `sudo usermod -aG docker $USER` y cerrar sesión (en WSL, `wsl --shutdown`). |
 | El script de Tiny Tapeout dice que necesita Ubuntu o Debian | El script solo instala dependencias en esas distribuciones. En otra distribución, instalar Docker y Python a mano y usar `TT_INSTALL_DEPS=0`. |
 
-La guía para **Fedora**, con sus particularidades (Gowin, celdas de simulación de ECP5), está en [`docs/toolchain.md`](../toolchain.md).
+La instalación en **Fedora**, con sus particularidades (Gowin, celdas de simulación de ECP5), está en el [anexo de Fedora](anexo_fedora.md).

@@ -1,6 +1,6 @@
-# Toolchain y entorno de trabajo
+# Anexo: instalación en Fedora
 
-Guía para montar desde cero el entorno usado en todas las pruebas del repo.
+Entorno usado en las pruebas del repositorio en **Fedora Linux 44**, con las particularidades de esa distribución (Gowin EDA, celdas de simulación de ECP5, compilador RISC-V). Para Windows (WSL), Ubuntu y Debian, ver el [capítulo 1](01_instalacion.md).
 
 **Sistema operativo:** Fedora Linux 44
 **Editor:** VS Code

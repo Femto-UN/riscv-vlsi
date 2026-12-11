@@ -175,9 +175,35 @@ El [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) es una distri
 
    Cada comando debe mostrar una versión. `which iverilog` debe responder `/home/<usuario>/oss-cad-suite/bin/iverilog`.
 
+> **Si ya había un OSS CAD Suite instalado**, no hace falta descargarlo otra vez: basta con que `which iverilog` apunte a `~/oss-cad-suite/bin`. El repositorio también se probó con una versión más nueva (Icarus Verilog 14.0 devel, Yosys 0.71, GTKWave 4.0 prealpha) en Windows 11 + WSL, con el mismo resultado que con Icarus 12 y 13.
+
 > **Si había un Icarus instalado con `apt`**, el del OSS CAD Suite tiene prioridad porque va primero en el `PATH`. Lo compilado con una versión de Icarus no lo ejecuta otra; al cambiar de versión se borra lo anterior con `make clean` en la carpeta de cada simulación.
 
 **Para actualizar** el OSS CAD Suite más adelante: borrar `~/oss-cad-suite` y repetir el paso 1.
+
+### Primera prueba: simular el procesador
+
+Con el OSS CAD Suite listo ya se puede correr la simulación del femto_UN (el procesador RISC-V del chip) y ver sus señales:
+
+```bash
+cd ~/riscv-vlsi/design/vlsi/tinytapeout
+make sim
+make ver
+```
+
+`make sim` compila el procesador con Icarus Verilog, ejecuta el programa de la memoria flash y muestra lo que el procesador escribe por la UART. Termina con una línea como esta:
+
+```text
+[tb_limite] OK: 24 caracteres, terminó en 102190 ciclos
+```
+
+![Final de make sim](img/cap01/05_make_sim.png)
+
+`make ver` abre GTKWave con las señales ya organizadas por grupos: reloj y reset, procesador, bus SPI, controlador `MappedSPIBus`, memorias, la frase guardada en la RAM y la UART. El capítulo 2 explica cómo leerlas.
+
+![GTKWave abierto con make ver](img/cap01/06_gtkwave.png)
+
+Los mensajes `VCD warning: array word ... will conflict with an escaped identifier` y `WARNING: Glycin running without sandbox` son normales y no afectan el resultado.
 
 ---
 

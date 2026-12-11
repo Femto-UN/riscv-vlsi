@@ -8,7 +8,7 @@ _start:
     addi  t2, t2, 16           # t2 = 0x00400010 (UART TX ctrl/status)
     lui   t0, 0x10             # t0 = 0x00010000 (Base RAM SPI)
 
-    # ---- Escribe 3 palabras (12 bytes) a la RAM SPI ----
+    # ---- Escribe 3 palabras (12 bytes: "Hello World" y el 0 final) a la RAM SPI ----
     li    t3, 0x6C6C6548        # "Hell" en little-endian
     sw    t3, 0(t0)
     li    t3, 0x6F57206F        # "o Wo"

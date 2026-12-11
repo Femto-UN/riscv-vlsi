@@ -28,7 +28,7 @@ make sim_post
 make ver_post
 ```
 
-Simula el netlist sintetizado con el mismo testbench del capítulo 2. Debe enviar el mismo `Hello World` y terminar en los mismos 102 190 ciclos que el RTL: así se comprueba que la síntesis no cambió el comportamiento.
+Simula el netlist sintetizado con el mismo testbench del capítulo 2. Debe enviar el mismo `Hello World` y terminar en los mismos 97 003 ciclos que el RTL: así se comprueba que la síntesis no cambió el comportamiento.
 
 El PDK se busca en `~/ttsky25b-sdk/docker/pdk`, donde lo deja el script de la sección 1.8; otra ruta se indica con `make sintesis PDK_ROOT=<ruta>`.
 

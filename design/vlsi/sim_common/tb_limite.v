@@ -8,13 +8,16 @@
 //   Así corre solo lo necesario para que el programa cumpla, más un margen.
 // - Si se llega a MAX_CICLOS la simulación se corta (se quedó colgada), así
 //   nunca corre indefinidamente ni llena el disco con el VCD.
+// - Si se da TEXTO (y BYTES_OBJETIVO > 0), compara los primeros BYTES_OBJETIVO
+//   caracteres recibidos con TEXTO y dice OK o ERROR. Sin TEXTO solo los cuenta.
 `timescale 1ns / 1ps
 module tb_limite #(
     parameter MAX_CICLOS     = 1000000,
     parameter MARGEN         = 50000,
     parameter CICLOS_POR_BIT = 217,     // ciclos de reloj por bit de la UART
     parameter MOSTRAR        = 1,       // 1: imprime lo que llega por TXD
-    parameter BYTES_OBJETIVO = 0        // bytes esperados por la UART (0: no se usa)
+    parameter BYTES_OBJETIVO = 0,       // bytes esperados por la UART (0: no se usa)
+    parameter [8*64-1:0] TEXTO = 0      // texto esperado, hasta 64 caracteres (0: no se revisa)
 ) (
     input clk,
     input txd,
@@ -28,6 +31,8 @@ module tb_limite #(
     reg [7:0] dato;
     integer   bytes    = 0;   // caracteres recibidos por la UART
     integer   tras_obj = 0;   // ciclos desde que se cumplió BYTES_OBJETIVO
+    localparam N = (BYTES_OBJETIVO > 0) ? BYTES_OBJETIVO : 1;
+    reg [8*64-1:0] recibido = 0;   // primeros N caracteres que llegaron
 
     always @(posedge clk) begin
         ciclos <= ciclos + 1;
@@ -50,6 +55,7 @@ module tb_limite #(
                 $write("%c", dato);
                 $fflush;
             end
+            if (bytes < N) recibido <= {recibido[8*63-1:0], dato};
             bytes <= bytes + 1;
             recibiendo <= 0;
         end
@@ -66,6 +72,12 @@ module tb_limite #(
                                  : (fin_estimulos && silencio >= MARGEN)) begin
             if (bytes == 0)
                 $display("\n[tb_limite] AVISO: la UART no envió nada (%0d ciclos)", ciclos);
+            else if (TEXTO != 0 && BYTES_OBJETIVO > 0 && recibido[8*N-1:0] != TEXTO[8*N-1:0])
+                $display("\n[tb_limite] ERROR: se esperaba \"%0s\" y llegó \"%0s\" (%0d ciclos)",
+                         TEXTO[8*N-1:0], recibido[8*N-1:0], ciclos);
+            else if (TEXTO != 0 && BYTES_OBJETIVO > 0)
+                $display("\n[tb_limite] OK: llegó \"%0s\" (%0d caracteres en total), terminó en %0d ciclos",
+                         recibido[8*N-1:0], bytes, ciclos);
             else
                 $display("\n[tb_limite] OK: %0d caracteres, terminó en %0d ciclos", bytes, ciclos);
             $finish;

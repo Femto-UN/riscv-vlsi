@@ -1,92 +1,67 @@
- # led_blink — Ejemplo mínimo del flujo Gowin en Tang Primer 20K
+# led_blink — LED blink con el OSS CAD Suite en la Tang Primer 20K
 
-**Fecha:** 2026-09-07  **Estado:** ✅ Funciona
-
+**Estado:** ✅ Funciona (probado desde Windows con WSL)
 
 ## Objetivo
 
-Hacer parpadear un LED a ~1 Hz para validar el flujo completo de desarrollo en la **Sipeed Tang Primer 20K Dock** usando herramientas por línea de comandos, sin abrir el IDE de Gowin:
+Validar el flujo de implementación en la **Sipeed Tang Primer 20K Dock** solo con herramientas libres del OSS CAD Suite, sin Gowin EDA:
 
 ```
-Verilog ──► Yosys (síntesis) ──► Gowin gw_sh (place & route) ──► openFPGALoader ──► FPGA
- .v           netlist_gw.v          led.fs (bitstream)
+Verilog ──► Yosys ──► nextpnr-himbaechel ──► gowin_pack ──► openFPGALoader ──► FPGA
+  .v      (síntesis)   (place & route)       (bitstream .fs)    (carga por USB)
 ```
 
-Es la plantilla base para las demás pruebas en FPGA de este repo.
+Es el primer ejemplo de la guía y la plantilla para otros diseños en la FPGA. La instalación de las herramientas y la conexión de la placa (Linux y WSL) están en el [capítulo 1 de la guía](../../../docs/guide/01_instalacion.md#19-conectar-la-tang-primer-20k).
 
-## Hardware y herramientas
-
-- Sipeed Tang Primer 20K Dock (FPGA **GW2A-LV18PG256C8/I7**, device version C)
-- Yosys (`synth_gowin`), Gowin EDA V1.9.11.03 Education (`gw_sh`), openFPGALoader
-- Instalación del entorno: ver [`docs/toolchain.md`](../../docs/toolchain.md)
+> [!WARNING]
+> El **switch 1** del DIP switch de 5 posiciones del Dock debe estar en **ON (hacia abajo)**. Si no, la carga falla (`FAIL`) o se queda detenida en `Erase SRAM`.
 
 ## Estructura
 
 ```
 led_blink/
-├── Makefile              # orquesta todo el flujo
-├── synth.ys              # script de síntesis de Yosys
-├── pnr.tcl               # script de place & route de Gowin
-├── src/led_blink.v       # diseño en Verilog
-├── constraints/led.cst   # asignación de pines
-└── img/                  # evidencia de la prueba
+├── Makefile                  # flujo completo
+├── src/blink.v               # contador que maneja los 6 LEDs
+└── constraints/tang20k.cst   # asignación de pines
 ```
 
 ## Pines
 
 | Señal | Pin | Descripción |
-|-------|-----|-------------|
-| `Clock` | H11 | Oscilador de 27 MHz de la placa |
-| `IO_voltage` | L14 | LED |
+|---|---|---|
+| `clk` | H11 | Oscilador de 27 MHz |
+| `led[0]` … `led[5]` | C13, A13, N16, N14, L14, L16 | LED0 a LED5 del Dock |
 
-## Cómo funciona el diseño
+## Cómo funciona
 
-Un contador de 24 bits cuenta ciclos del reloj de 27 MHz. Al llegar a `13_499_999` (≈ 0,5 s) se reinicia y genera un pulso de un ciclo (`count_value_flag`) que invierte el estado del LED. Así el LED cambia cada 0,5 s y parpadea a ~1 Hz.
+Un contador de 29 bits avanza con el reloj de 27 MHz y sus 6 bits más altos manejan los LEDs (negados, porque los LEDs del Dock encienden en bajo). LED0 cambia cada ~0,31 s y cada LED siguiente va a la mitad de la velocidad del anterior.
 
 ## Cómo reproducir
 
 ```bash
-cd fpga/led_blink
-make            # síntesis + place & route
-make program    # programa la FPGA (en SRAM, se pierde al apagar)
-make clean      # borra build/
+cd design/fpga_tang20k/led_blink
+make detect   # verifica que la FPGA está conectada (debe mostrar GW2A(R)-18(C))
+make          # genera build/blink.fs
+make prog     # carga en SRAM (se borra al apagar la placa)
 ```
 
-Si Gowin está instalado en otra ruta:
+| Comando | Qué hace |
+|---|---|
+| `make` | Sintetiza (Yosys), ubica y enruta (nextpnr) y genera `build/blink.fs` (gowin_pack) |
+| `make detect` | Verifica que la FPGA está conectada |
+| `make prog` | Carga en SRAM (se borra al apagar la placa) |
+| `make flash` | Graba en la flash de la placa (queda permanente) |
+| `make clean` | Borra `build/` |
 
-```bash
-make GW_SH=/ruta/a/tu/IDE/bin/gw_sh
-```
+Los 6 LEDs del Dock deben empezar a parpadear, cada uno a la mitad de la velocidad del anterior.
 
-Pasos individuales:
+Para un diseño propio se copia esta carpeta y se cambian `TOP`, `SRC` y `CST` en el `Makefile`. Device y familia de la Primer 20K: `--device GW2A-LV18PG256C8/I7 --vopt family=GW2A-18` en nextpnr y `-d GW2A-18` en gowin_pack (`GW2A-18C` corresponde a la Tang Nano 20K).
 
-| Target | Qué hace | Salida |
-|--------|----------|--------|
-| `make synth` | Yosys sintetiza el Verilog para GW2A | `build/netlist_gw.v` |
-| `make pnr` | Gowin hace place & route con el `.cst` | `build/led/impl/pnr/led.fs` |
-| `make program` | openFPGALoader carga el bitstream | — |
+## Problemas comunes
 
-Para verificar que la placa está conectada:
-
-```bash
-openFPGALoader --scan-usb
-```
-
-## Resultados
-
-El LED en L14 parpadea a ~1 Hz tras `make program`.
-
-## Problemas y soluciones
-
-- **`gw_sh` intenta abrir una ventana o falla sin display:** el Makefile exporta `QT_QPA_PLATFORM := offscreen` para que Gowin corra en modo headless.
-- **`create_project` cambia el directorio de trabajo:** por eso `pnr.tcl` guarda `[pwd]` en `root_dir` antes de llamarlo y usa rutas absolutas en `add_file`.
-- **El bitstream no queda en `build/`:** Gowin lo genera anidado en `build/led/impl/pnr/led.fs`.
-- **Gowin no arranca en Fedora 44:** conflicto con `libfreetype.so.6` y `libstdc++.so.6` incluidas en Gowin. Ver [`docs/toolchain.md`](../../docs/toolchain.md#2-gowin-eda).
-
-## Usar como plantilla
-
-Para un proyecto nuevo, copiar esta carpeta y cambiar:
-
-1. `TOP`, `SRC`, `CST` y `BITSTREAM` en el `Makefile`
-2. `read_verilog` y `-top` en `synth.ys`
-3. `-name`, el `.cst`, `-top_module` y `-output_base_name` en `pnr.tcl`
+| Mensaje | Solución |
+|---|---|
+| `unable to open ftdi device` | La placa no está conectada a Linux: en WSL repetir el `usbipd attach` y comprobar con `lsusb \| grep 0403`; en Linux, revisar la regla de `udev`. |
+| `FAIL` o se queda en `Erase SRAM` | Revisar que el switch 1 del DIP switch esté en ON. |
+| Avisos `Numpy/Msgspec/fastcrc is not available` | Son inofensivos; se pueden ignorar. |
+| El depurador aparece como `FT2232C/D` en `lsusb` | Es normal: el depurador del Dock es un microcontrolador de Sipeed que emula un FTDI. |

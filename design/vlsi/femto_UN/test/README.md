@@ -6,7 +6,7 @@ Suite cocotb + Icarus en 5 niveles (Unit, Integration, Functional, End-to-End, A
 
 ## Requisitos
 `iverilog`, `cocotb>=2.0` (`pip install cocotb`), opcional `riscv64-unknown-elf-gcc` para `firmware/`.
-Las fuentes se leen de `../src` (colocar esta carpeta `verif/` en la raíz del repo, en el commit f15fccd).
+Las fuentes se leen de `design/femto_UN_fabricated/src` (el diseño fabricado). La carpeta `../src` contiene la versión mejorada (bus SPI único), que esta suite no cubre; se puede probar otra carpeta con `make all SRC=<ruta>`.
 
 ## Uso
 ```
@@ -27,6 +27,8 @@ make unit IVERILOG_BIN=~/iverilog12/bin   # usar otro Icarus en vez del del PATH
 | standard (flash/RAM comerciales) | 32 / 98 | 0/45 a nivel SoC: la CPU no arranca (DEF-F1, DEF-F2, DEF-R1) |
 | silicon_aware (emulador) | 74 / 98 | los 24 fallos son defectos intrínsecos (DEF-S2/S3, DEF-U1/U2, DEF-R1) |
 | HW co-sim (emulador RTL) | 5 / 5 | incluye firmware C compilado con GCC |
+
+Con las fuentes de `design/femto_UN_fabricated/src` (commit `b28ff83`), `make all` da **81 / 98** con el perfil standard, igual con Icarus Verilog 12 y 13.
 
 ## Cómo hacer funcionar el RISC-V (resumen; detalle en el PDF, sección 6)
 1. Sustituir flash+RAM por `hw/silicon_spi_mem.v` (FPGA/CPLD, **mismo reloj** que el chip).

@@ -24,6 +24,7 @@ wire VGND = 1'b0;
   wire spi_miso_flash;
   wire spi_miso_ram;
   wire libre1, libre4;  // uo_out[1] y uo_out[4] no se usan con el bus único
+  wire spi_clk_ram, spi_mosi_ram;  // bus de la RAM (en el bus único son SCK y MOSI)
   wire ena = 1'b1;      // diseño habilitado, como en el chip real
   wire reset_n = 1'b1;  // VDD siempre alimentado
 
@@ -36,12 +37,21 @@ tt_um_femto uut(
     .VPWR   (VPWR),
     .VGND   (VGND),
 `endif
+`ifdef USE_POWER_PINS
+    // make tt_um_femto: tt_um_femto.v es la netlist del chip fabricado, que
+    // tiene dos buses SPI (uno para la flash y otro para la RAM).
+    .ui_in  ({4'b0000, interrupt_request, RXD, spi_miso_ram, spi_miso_flash}),
+    .uo_out ({TXD, LEDS, spi_clk, spi_clk_ram, spi_cs_n_ram, spi_cs, spi_mosi_ram, spi_mosi}));
+`else
     .ui_in  ({4'b0000, interrupt_request, RXD, 1'b0, spi_miso}),
     .uo_out ({TXD, LEDS, spi_clk, libre4, spi_cs_n_ram, spi_cs, libre1, spi_mosi}));
 
   // Bus SPI único: la flash y la RAM comparten MOSI, SCK y MISO.
   // El modelo de la RAM no suelta SO, así que MISO se toma de la memoria seleccionada.
   assign spi_miso = (spi_cs_n_ram == 1'b0) ? spi_miso_ram : spi_miso_flash;
+  assign spi_clk_ram  = spi_clk;
+  assign spi_mosi_ram = spi_mosi;
+`endif
 
 
   // Takes in input byte and serializes it 
@@ -77,8 +87,8 @@ tt_um_femto uut(
 
   FRAM_SPI flashram0(
    .CSB(spi_cs_n_ram),     // Chip Select (activo en bajo)
-   .SCK(spi_clk),        // SPI Clock (compartido)
-   .SI(spi_mosi),         // Serial Input (MOSI compartido)
+   .SCK(spi_clk_ram),    // SPI Clock
+   .SI(spi_mosi_ram),     // Serial Input (MOSI)
    .SO(spi_miso_ram),     // Serial Output (MISO)
    .VDD(reset_n),
    .WPB(1'b1)
@@ -101,7 +111,13 @@ always #(tck/2) CLK <= ~CLK;
 `else
   localparam MOSTRAR_UART = 1;
 `endif
-  tb_limite #(.MAX_CICLOS(125000), .MARGEN(50000), .CICLOS_POR_BIT(224), .MOSTRAR(MOSTRAR_UART),
+`ifdef USE_POWER_PINS
+  // La netlist fabricada usa un divisor de 13 en la UART: 16*13 = 208 ciclos por bit.
+  localparam CICLOS_BIT = 208;
+`else
+  localparam CICLOS_BIT = 224;
+`endif
+  tb_limite #(.MAX_CICLOS(125000), .MARGEN(50000), .CICLOS_POR_BIT(CICLOS_BIT), .MOSTRAR(MOSTRAR_UART),
               .BYTES_OBJETIVO(12))
     limite (.clk(CLK), .txd(TXD), .fin_estimulos(fin_estimulos));
 

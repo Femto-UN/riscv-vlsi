@@ -38,6 +38,13 @@ module femto (
    output 	     TXD     // UART transmit
 );
    wire [31:0] mem_address;
+   // --- Declaraciones adelantadas: Icarus Verilog 13 exige declarar antes de usar ---
+   wire  spi_ram_rbusy;
+   wire  spi_ram_wbusy;
+   wire [31:0] dpram_dout;
+   // --- Fin de declaraciones adelantadas ---
+
+   reg  [6:0]  cs;          // CHIP-SELECT (decodificador de direcciones, más abajo)
    reg  [31:0] mem_rdata;
    wire mem_rstrb;
    wire [31:0] mem_wdata;
@@ -75,8 +82,6 @@ module femto (
 */
 
 
-   wire spi_ram_rbusy;
-   wire spi_ram_wbusy;
    MappedSPIRAM mapped_spi_ram(
       .clk(clk),
       .reset(resetn),
@@ -121,7 +126,6 @@ module femto (
 //   wire [31:0] mult_dout;
 //   wire [31:0] div_dout;
 //   wire [31:0] bin2bcd_dout;
-   wire [31:0] dpram_dout;
 
 
   peripheral_uart #(
@@ -169,7 +173,7 @@ module femto (
   // se hace con los 8 bits mas significativos de mem_addr
   // Se asigna el rango de la memoria de programa 0x00000000 - 0x003FFFFF
   // ====================================================================
-  reg [6:0]cs;  // CHIP-SELECT
+  // (cs se declara al inicio del módulo)
   always @*
   begin
       case (mem_address[31:16])	// direcciones - chip_select

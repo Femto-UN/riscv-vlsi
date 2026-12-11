@@ -1,7 +1,8 @@
 # Suite de verificación femto_UN  (RTL = commit f15fccd, el silicio fabricado)
 #   make unit | integration | functional | e2e | acceptance | all
 #   MEM_PROFILE=standard (memorias SPI estándar, por defecto) | silicon_aware (workaround)
-SRC      ?= $(abspath $(CURDIR)/../src)
+# Fuentes: el diseño fabricado (esta suite verifica el silicio, no la versión mejorada de ../src)
+SRC      ?= $(abspath $(CURDIR)/../../../femto_UN_fabricated/src)
 PROFILE  ?= $(or $(MEM_PROFILE),standard)
 # Icarus Verilog: por defecto el del PATH; para otro:  make IVERILOG_BIN=~/iverilog12/bin
 IVERILOG_BIN ?=

@@ -58,6 +58,16 @@ module MappedSPIFlash_TB;
 
        end
    end	 
+   // Lo que recibió la flash en las primeras lecturas. Debería ser el comando 03h y la
+   // instrucción de esa dirección de firmware_flash.hex (la primera es 0x00000013).
+   integer lecturas = 0;
+   always @(posedge CS_N)
+     if ($time > 0 && lecturas < 4) begin
+       lecturas = lecturas + 1;
+       $display("lectura %0d: la flash recibió el comando 0x%h (se esperaba 0x03); rdata = 0x%h",
+                lecturas, flash0.spi_cmd, rdata);
+     end
+
    initial begin: TEST_CASE
      $dumpfile("MappedSPIFlash_TB.vcd");
      $dumpvars(-1, uut);

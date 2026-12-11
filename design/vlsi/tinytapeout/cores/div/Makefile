@@ -3,6 +3,7 @@
 #   make sim_per   simula el divisor como periférico → make ver_per
 #   make clean
 include ../../../sim_common/salidas.mk
+include ../../../sim_common/vista.mk
 
 sim:
 	@mkdir -p $(OUT)
@@ -14,7 +15,7 @@ sim_per:
 	iverilog -o $(OUT)/perip_div.vvp perip_div_TB.v perip_div.v div.v
 	cd $(OUT) && vvp perip_div.vvp
 
-ver:     ; gtkwave $(OUT)/div_TB.vcd div.gtkw
-ver_per: ; gtkwave $(OUT)/perip_div_TB.vcd perip_div.gtkw
+ver:     ; $(call GTKWAVE,$(OUT)/div_TB.vcd,div.gtkw)
+ver_per: ; $(call GTKWAVE,$(OUT)/perip_div_TB.vcd,perip_div.gtkw)
 clean:   ; rm -rf $(OUT)
 .PHONY: sim sim_per ver ver_per clean

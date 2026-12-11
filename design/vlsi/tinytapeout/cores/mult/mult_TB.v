@@ -49,5 +49,12 @@ module mult_TB;
      #(PERIOD*50) $finish;
    end
 
+   // Revisión automática: al terminar (done = 1) el resultado debe ser 0x55 x 0x33
+   always @(posedge done)
+     if (result === 32'h10ef)
+       $display("OK: 0x55 x 0x33 = 0x%h", result);
+     else
+       $display("ERROR: 0x55 x 0x33 dio 0x%h, se esperaba 0x10ef", result);
+
 endmodule
 

@@ -42,7 +42,7 @@ module peripheral_div_TB;
      #(PERIOD*4)
      // A operator
 	  cs=1; rd=0; wr=1;
-	  d_in = 16'h0005;
+	  d_in = 16'h00F0;     // A = 240
 	  addr = 16'h0004;
      #(PERIOD)
      cs=0; rd=0; wr=0;
@@ -60,17 +60,20 @@ module peripheral_div_TB;
 	  addr = 16'h000C;
      #(PERIOD)
      cs=0; rd=0; wr=0;
-     #(PERIOD*17)
-     // read done
+     #(PERIOD)
+     // read done: se pregunta hasta que done = 1, como haría el programa del procesador
+     // (el divisor deja done en 1 solo unos ciclos y luego vuelve a START)
      cs=1; rd=1; wr=0;
      addr = 16'h0014;
-     #(PERIOD)
-     cs=0; rd=0; wr=0;
-     #(PERIOD)
-     // read data	
-     cs=1; rd=1; wr=0;
+     @(negedge clk);
+     while (d_out[0] !== 1'b1) @(negedge clk);
+     // read data (d_out es un registro: el dato aparece en el siguiente flanco)
      addr = 16'h0010;
-     #(PERIOD);
+     @(posedge clk); #1;
+     // Revisión automática: debe dar 240 / 15 = 16
+     if (d_out === 32'd16) $display("OK: el periférico leyó 240 / 15 = %0d", d_out);
+     else                  $display("ERROR: el periférico leyó %0d, se esperaba 240 / 15 = 16", d_out);
+     @(negedge clk);
      cs=0; rd=0; wr=0;
      #(PERIOD*20);   
     end
@@ -80,7 +83,7 @@ module peripheral_div_TB;
    initial begin: TEST_CASE
      $dumpfile("perip_div_TB.vcd");
      $dumpvars(-1, peripheral_div_TB);
-     #(PERIOD*50) $finish;
+     #(PERIOD*120) $finish;
    end
 
 endmodule

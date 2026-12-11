@@ -37,6 +37,7 @@ PDK      ?= sky130A
 LIB      ?= $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
 
 include ../sim_common/salidas.mk
+include ../sim_common/vista.mk
 
 .PHONY: sim cocotb sintesis sim_post tt_um_femto svg ver ver_cocotb ver_post ver_gl clean
 
@@ -111,26 +112,12 @@ svg:
 	@echo "Diagrama: femto.svg"
 
 # ---------------------------------------------------------------- formas de onda
-# Abrir en un intervalo y con el marcador en un instante (opcional):
+# Con DESDE, HASTA y MARCA abre en un intervalo (ver ../sim_common/vista.mk):
 #   make ver DESDE=93us HASTA=105us MARCA=104200ns
-# ../sim_common/vista.py copia la vista .gtkw con ese zoom en $(OUT)/ver.gtkw.
-VER_GTKW = $(if $(DESDE)$(MARCA),$(OUT)/ver.gtkw,$(1))
-define VER_PREP
-$(if $(DESDE)$(MARCA),@python3 ../sim_common/vista.py $(1) $(OUT)/ver.gtkw '$(DESDE)' '$(HASTA)' '$(MARCA)')
-endef
-
-ver:
-	$(call VER_PREP,$(TOP)_sim.gtkw)
-	gtkwave $(OUT)/$(TOP)_TB.vcd $(call VER_GTKW,$(TOP)_sim.gtkw)
-ver_cocotb:
-	$(call VER_PREP,$(TOP)_cocotb.gtkw)
-	gtkwave $(OUT)/cocotb/$(TOP)_cocotb.vcd $(call VER_GTKW,$(TOP)_cocotb.gtkw)
-ver_post:
-	$(call VER_PREP,$(TOP)_post.gtkw)
-	gtkwave $(OUT)/$(TOP)_post.vcd $(call VER_GTKW,$(TOP)_post.gtkw)
-ver_gl:
-	$(call VER_PREP,$(TOP)_gl.gtkw)
-	gtkwave $(OUT)/$(TOP)_gl.vcd $(call VER_GTKW,$(TOP)_gl.gtkw)
+ver:        ; $(call GTKWAVE,$(OUT)/$(TOP)_TB.vcd,$(TOP)_sim.gtkw)
+ver_cocotb: ; $(call GTKWAVE,$(OUT)/cocotb/$(TOP)_cocotb.vcd,$(TOP)_cocotb.gtkw)
+ver_post:   ; $(call GTKWAVE,$(OUT)/$(TOP)_post.vcd,$(TOP)_post.gtkw)
+ver_gl:     ; $(call GTKWAVE,$(OUT)/$(TOP)_gl.vcd,$(TOP)_gl.gtkw)
 
 clean:
 	rm -rf build femto.svg $(OUT)

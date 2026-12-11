@@ -3,6 +3,7 @@
 #   make sim_control   simula solo la máquina de estados    → make ver_control
 #   make clean
 include ../../../../sim_common/salidas.mk
+include ../../../../sim_common/vista.mk
 
 SRC = div_16.v control_div.v subtractor.v lsr_div.v counter_div.v final_result.v
 
@@ -16,7 +17,7 @@ sim_control:
 	iverilog -o $(OUT)/control.vvp control_div_TB.v control_div.v
 	cd $(OUT) && vvp control.vvp
 
-ver:         ; gtkwave $(OUT)/div_16_TB.vcd div_16.gtkw
-ver_control: ; gtkwave $(OUT)/control_TB.vcd control_div.gtkw
+ver:         ; $(call GTKWAVE,$(OUT)/div_16_TB.vcd,div_16.gtkw)
+ver_control: ; $(call GTKWAVE,$(OUT)/control_TB.vcd,control_div.gtkw)
 clean:       ; rm -rf $(OUT)
 .PHONY: sim sim_control ver ver_control clean

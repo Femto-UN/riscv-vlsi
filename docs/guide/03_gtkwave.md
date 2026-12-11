@@ -67,7 +67,7 @@ La simulación dura unos 3,9 ms, pero cada ciclo de reloj dura 40 ns: para ver a
 make ver DESDE=0 HASTA=12us MARCA=10520ns
 ```
 
-Los tiempos llevan su unidad pegada al número (`ns`, `us`, `ms`). Los recorridos de este capítulo se abren así.
+Los tiempos llevan su unidad pegada al número (`ns`, `us`, `ms`). El script [`sim_common/vista.py`](../../design/vlsi/sim_common/vista.py) copia la vista con ese zoom y ese marcador, y GTKWave abre la copia. El zoom se calcula para una ventana de tamaño normal: en una pantalla más angosta se ve un poco menos del intervalo, y con **＋** / **−** se ajusta. Los recorridos de este capítulo se abren así.
 
 **Medir un tiempo.** Se selecciona la señal con un clic en su nombre, se pone el marcador cerca de un flanco y se usa **›** para que salte exactamente al flanco: *Marker* muestra el tiempo. Se anota, se salta al flanco siguiente y se restan los dos tiempos.
 
@@ -187,4 +187,4 @@ Todos aceptan `DESDE`, `HASTA` y `MARCA`. Los periféricos del [capítulo 5](05_
 | Las ondas no cambian después de volver a simular | GTKWave sigue mostrando el VCD anterior: botón ⟳ (recargar). |
 | Todos los valores salen con `+` | Falta zoom: los valores no caben en las cajas. |
 | `WARNING: Glycin running without sandbox` en la terminal | Aviso de una biblioteca de imágenes de GTKWave 4; no afecta nada. |
-| `make ver DESDE=...` abre sin el intervalo | Revisar que el tiempo lleve la unidad pegada (`12us`, no `12 us`) y que `HASTA` sea mayor que `DESDE`. |
+| `vista.py: tiempo no válido` o `HASTA debe ser mayor que DESDE` | El tiempo lleva la unidad pegada (`12us`, no `12 us`) y `HASTA` debe ser mayor que `DESDE`. |

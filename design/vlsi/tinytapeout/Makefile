@@ -113,26 +113,24 @@ svg:
 # ---------------------------------------------------------------- formas de onda
 # Abrir en un intervalo y con el marcador en un instante (opcional):
 #   make ver DESDE=93us HASTA=105us MARCA=104200ns
-VER_TCL  = $(OUT)/ver.tcl
-VER_ARGS = $(if $(DESDE)$(MARCA),-S $(VER_TCL))
+# ../sim_common/vista.py copia la vista .gtkw con ese zoom en $(OUT)/ver.gtkw.
+VER_GTKW = $(if $(DESDE)$(MARCA),$(OUT)/ver.gtkw,$(1))
 define VER_PREP
-@mkdir -p $(OUT); rm -f $(VER_TCL); touch $(VER_TCL)
-$(if $(DESDE),@printf 'gtkwave::setZoomRangeTimes %s %s\n' '$(DESDE)' '$(or $(HASTA),$(DESDE))' >> $(VER_TCL))
-$(if $(MARCA),@printf 'gtkwave::setMarker %s\n' '$(MARCA)' >> $(VER_TCL))
+$(if $(DESDE)$(MARCA),@python3 ../sim_common/vista.py $(1) $(OUT)/ver.gtkw '$(DESDE)' '$(HASTA)' '$(MARCA)')
 endef
 
 ver:
-	$(VER_PREP)
-	gtkwave $(VER_ARGS) $(OUT)/$(TOP)_TB.vcd $(TOP)_sim.gtkw
+	$(call VER_PREP,$(TOP)_sim.gtkw)
+	gtkwave $(OUT)/$(TOP)_TB.vcd $(call VER_GTKW,$(TOP)_sim.gtkw)
 ver_cocotb:
-	$(VER_PREP)
-	gtkwave $(VER_ARGS) $(OUT)/cocotb/$(TOP)_cocotb.vcd $(TOP)_cocotb.gtkw
+	$(call VER_PREP,$(TOP)_cocotb.gtkw)
+	gtkwave $(OUT)/cocotb/$(TOP)_cocotb.vcd $(call VER_GTKW,$(TOP)_cocotb.gtkw)
 ver_post:
-	$(VER_PREP)
-	gtkwave $(VER_ARGS) $(OUT)/$(TOP)_post.vcd $(TOP)_post.gtkw
+	$(call VER_PREP,$(TOP)_post.gtkw)
+	gtkwave $(OUT)/$(TOP)_post.vcd $(call VER_GTKW,$(TOP)_post.gtkw)
 ver_gl:
-	$(VER_PREP)
-	gtkwave $(VER_ARGS) $(OUT)/$(TOP)_gl.vcd $(TOP)_gl.gtkw
+	$(call VER_PREP,$(TOP)_gl.gtkw)
+	gtkwave $(OUT)/$(TOP)_gl.vcd $(call VER_GTKW,$(TOP)_gl.gtkw)
 
 clean:
 	rm -rf build femto.svg $(OUT)

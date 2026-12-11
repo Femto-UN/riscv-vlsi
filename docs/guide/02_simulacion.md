@@ -14,17 +14,18 @@ make sim
 El programa (`firmware_flash.hex`) escribe `Hello World ` en la RAM, lo lee y lo envía por la UART. La consola muestra lo que llega por la UART y termina con:
 
 ```
-[tb_limite] OK: 24 caracteres, terminó en 102342 ciclos
+[tb_limite] OK: 24 caracteres, terminó en 102190 ciclos
 ```
 
-La simulación termina sola cuando el programa cumple su objetivo, más un margen de ciclos (módulo `tb_limite`, ver [`design/vlsi/sim_common/README.md`](../../design/vlsi/sim_common/README.md)). Las formas de onda quedan en RAM y se abren con `make ver` ([capítulo 3](03_gtkwave.md)).
+La simulación termina sola cuando el programa cumple su objetivo, más un margen de ciclos (módulo `tb_limite`, ver [`design/vlsi/sim_common/README.md`](../../design/vlsi/sim_common/README.md)). Las formas de onda quedan en RAM y se abren con `make ver`, que carga GTKWave con las señales ya puestas ([capítulo 3](03_gtkwave.md)).
 
 ## 2.2 Otras simulaciones del procesador
 
 | Carpeta | Comando | Qué simula |
 |---|---|---|
 | `design/vlsi/tinytapeout/` | `make sim` | Procesador mejorado (bus SPI único) con flash y RAM |
-| `design/vlsi/femtoRV/` | `make sim` | Versión `femtoRV` con su programa de prueba (`Hello World`, `Op`, `R=`) |
+| `design/vlsi/tinytapeout/` | `make tt_um_femto` | Netlist post-layout del chip fabricado ([capítulo 8](08_gds.md)) |
+| `design/femto_UN_fabricated/test/` | `make` | Prueba de la plantilla de Tiny Tapeout sobre el diseño fabricado |
 
 Los resultados esperados de todas las simulaciones están en [`design/RESULTADOS_SIMULACION.md`](../../design/RESULTADOS_SIMULACION.md).
 

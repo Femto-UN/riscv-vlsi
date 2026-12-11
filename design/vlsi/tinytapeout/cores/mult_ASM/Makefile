@@ -1,100 +1,22 @@
-DESIGN          = mult_32
-PINS            = $(DESIGN).ucf
-DEVICE          = xc6slx45-3csg324
-BGFLAGS         = -g TdoPin:PULLNONE -g DonePin:PULLUP \
-                  -g CRC:enable -g StartUpClk:CCLK
+# Multiplicador de 32 bits con máquina de estados (mult_32.v)
+#   make sim           simula el multiplicador completo     → make ver
+#   make sim_control   simula solo la máquina de estados    → make ver_control
+#   make clean
+include ../../../sim_common/salidas.mk
 
-XILINXCADROOT  ?= /opt/cad/Xilinx/14.4/ISE_DS/ISE/
-SIM_COMP_SCRIPT = simulation/$(DESIGN)_TB.do
-SIMGEN_OPTIONS  = -p $(FPGA_ARCH) -lang $(LANGUAGE)
-IVERILOG        = iverilog
+SRC = mult_32.v rsr.v lsr.v acc.v control_mult.v comp.v
 
-SRC             = $(DESIGN).v rsr.v lsr.v acc.v control_mult.v comp.v \
+sim:
+	@mkdir -p $(OUT)
+	iverilog -o $(OUT)/mult_32.vvp mult_32_TB.v $(SRC)
+	cd $(OUT) && vvp mult_32.vvp
 
-SIM_SRC = $(DESIGN)_TB.v          \
+sim_control:
+	@mkdir -p $(OUT)
+	iverilog -o $(OUT)/control.vvp control_mult_TB.v control_mult.v
+	cd $(OUT) && vvp control.vvp
 
-
-
- 
-all:            bits
-
-remake:         clean-build all
-
-clean:
-	rm -f *~ */*~ a.out *.log *.key *.edf *.ps trace.dat  mult_32_synth_sky.v
-	rm -f *.bit *.json
-
-cleanall: clean
-	rm -rf build simulation/work simulation/transcript  simulation/vsim.wlf simulation/$(DESIGN)_TB.vvp simulation/$(DESIGN)_TB.vcd
-
-bits:           $(DESIGN).bit
-
-#
-# Synthesis
-#
-build/project.src:
-	@[ -d build ] || mkdir build
-	@[ -d simulation ] || mkdir simulation
-	@rm -f $@
-	for i in $(SRC); do echo verilog work ../$$i >> $@; done
-	for i in $(SRC_HDL); do echo VHDL work ../$$i >> $@; done
-
-build/project.xst: build/project.src
-	echo "run" > $@
-	echo "-top $(DESIGN) " >> $@
-	echo "-p $(DEVICE)" >> $@
-	echo "-opt_mode Area" >> $@
-	echo "-opt_level 1" >> $@
-	echo "-ifn project.src" >> $@
-	echo "-ifmt mixed" >> $@
-	echo "-ofn project.ngc" >> $@
-	echo "-ofmt NGC" >> $@
-	echo "-rtlview yes" >> $@
-
-build/project.ngc: build/project.xst $(SRC)
-	cd build && xst -ifn project.xst -ofn project.log
-
-build/project.ngd: build/project.ngc $(PINS)
-	cd build && ngdbuild -p $(DEVICE) project.ngc -uc ../$(PINS)
-
-build/project.ncd: build/project.ngd
-	cd build && map -pr b -p $(DEVICE) project
-
-build/project_r.ncd: build/project.ncd
-	cd build && par -w project project_r.ncd
-
-build/project_r.twr: build/project_r.ncd
-	cd build && trce -v 25 project_r.ncd project.pcf
-
-$(DESIGN).bit:  build/project_r.ncd build/project_r.twr
-	cd build && bitgen project_r.ncd -l -w $(BGFLAGS)
-	@mv -f build/project_r.bit $@
-
-build/project_r.v: build/project_r.ncd
-	cd build &&  ngd2ver project.ngd  -w project.v
-
-postsim: build/project.ngc
-	cd build &&  netgen -sim -ofmt verilog -w project.ngc
-	cd build && iverilog -Wall \
-	-y $(XILINXCADROOT)/verilog/src/unisims \
-	-y $(XILINXCADROOT)/verilog/src/XilinxCoreLib \
-	project.v ../$(DESIGN)_TB.v -o $(DESIGN).bin
-	cd build && vvp $(DESIGN).bin
-	gtkwave build/$(DESIGN)_TB.vcd&
-
-
-iversim:  build/project.src
-	$(IVERILOG) -o simulation/$(DESIGN)_TB.vvp $(VINCDIR) $(SRC) $(SIM_SRC) -s $(DESIGN)_TB
-	vvp simulation/$(DESIGN)_TB.vvp; mv $(DESIGN)_TB.vcd simulation/
-	gtkwave simulation/$(DESIGN)_TB.vcd&
-	
-simcontrol:
-	@mkdir -p simulation
-	$(IVERILOG) -o simulation/control_TB.vvp control_mult.v control_mult_TB.v -s control_TB
-	vvp simulation/control_TB.vvp; mv control_TB.vcd simulation/
-	gtkwave simulation/control_TB.vcd&
-
-	
-config: $(DESIGN).bit
-	djtgcfg init -d $(BOARD)
-	djtgcfg prog -d $(BOARD) --index 0 --file $(DESIGN).bit
+ver:         ; gtkwave $(OUT)/mult_32_TB.vcd sim_mult.gtkw
+ver_control: ; gtkwave $(OUT)/control_TB.vcd control_mult.gtkw
+clean:       ; rm -rf $(OUT)
+.PHONY: sim sim_control ver ver_control clean

@@ -1,6 +1,6 @@
 # vlsi — base del procesador mejorado
 
-Copia del repositorio [cicamargoba/VLSI](https://github.com/cicamargoba/VLSI) (ver [`ORIGEN.md`](ORIGEN.md)), donde se desarrollan las mejoras del femto_UN: bus SPI único, interrupciones, pruebas con cocotb y flujos de síntesis.
+Copia depurada del repositorio [cicamargoba/VLSI](https://github.com/cicamargoba/VLSI) (ver [`ORIGEN.md`](ORIGEN.md), con la lista de lo que se quitó), donde se desarrollan las mejoras del femto_UN: bus SPI único, interrupciones, pruebas con cocotb y flujos de síntesis.
 
 La instalación de las herramientas y el uso paso a paso están en la **[guía del flujo de diseño](../../docs/guide/README.md)**.
 
@@ -9,13 +9,12 @@ La instalación de las herramientas y el uso paso a paso están en la **[guía d
 | Carpeta | Contenido | Capítulo de la guía |
 |---|---|---|
 | [`femto_UN/src/`](femto_UN/src/) | RTL del procesador mejorado (bus SPI único e interrupciones). Arquitectura y cambios: [`femto_UN/README.md`](femto_UN/README.md) | — |
-| [`tinytapeout/`](tinytapeout/) | Simulación del SoC: testbench en Verilog (`make sim`), pruebas con cocotb (`make cocotb`), post-síntesis y netlist post-layout del chip fabricado | [2](../../docs/guide/02_simulacion.md), [3](../../docs/guide/03_gtkwave.md), [4](../../docs/guide/04_cocotb.md), [6](../../docs/guide/06_sintesis.md), [8](../../docs/guide/08_gds.md) |
-| [`tinytapeout/cores/`](tinytapeout/cores/) | Periféricos con sus testbenches (multiplicador, divisor, memoria de doble puerto, flash SPI) | [5](../../docs/guide/05_perifericos.md) |
+| [`tinytapeout/`](tinytapeout/) | Simulación del SoC: testbench en Verilog (`make sim`), pruebas con cocotb (`make cocotb`), síntesis y post-síntesis (`make sintesis`, `make sim_post`) y netlist post-layout del chip fabricado (`make tt_um_femto`) | [2](../../docs/guide/02_simulacion.md), [3](../../docs/guide/03_gtkwave.md), [4](../../docs/guide/04_cocotb.md), [6](../../docs/guide/06_sintesis.md), [8](../../docs/guide/08_gds.md) |
+| [`tinytapeout/cores/`](tinytapeout/cores/) | Periféricos con sus testbenches (multiplicador, divisor, memoria de doble puerto, controlador de la flash SPI) y los modelos de las memorias SPI | [5](../../docs/guide/05_perifericos.md) |
 | [`tinytapeout/firmware/`](tinytapeout/firmware/) | Programas en ensamblador y C para el procesador | [1.6](../../docs/guide/01_instalacion.md#16-compilador-risc-v) |
 | [`femto_UN/fpga/`](femto_UN/fpga/) | El procesador en la Tang Primer 20K (Gowin) y el emulador de flash en el ESP32-C6 | [7](../../docs/guide/07_fpga.md) |
-| [`femto_UN/test/`](femto_UN/test/) | Suite de verificación del diseño fabricado (cocotb, 98 pruebas en 5 niveles) | [4](../../docs/guide/04_cocotb.md) |
-| [`femtoRV/`](femtoRV/) | Versión `femtoRV` del SoC con su flujo de OpenLane y simulaciones SPICE | [2](../../docs/guide/02_simulacion.md) |
 | [`sim_common/`](sim_common/) | Límite de ciclos (`tb_limite.v`) y salidas en RAM (`salidas.mk`) que comparten las simulaciones | [2](../../docs/guide/02_simulacion.md) |
+| [`../femto_UN_fabricated/verification/`](../femto_UN_fabricated/verification/) | Suite de verificación del diseño fabricado (cocotb, 98 pruebas en 5 niveles) | — |
 | [`Docs/`](Docs/) | Diagramas del flujo VLSI, diagramas de señales SPI y el script del entorno de Tiny Tapeout (`create_SDK_TinyTapeOut.sh`) | [8](../../docs/guide/08_gds.md) |
 
 ## Bugs SPI del diseño fabricado (`tt_um_femto`)

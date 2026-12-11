@@ -1,0 +1,37 @@
+[*] Máquina de estados del divisor (make sim_control / make ver_control)
+[*] Se abre con "make ver..." de la carpeta; el VCD se pasa como argumento.
+[timestart] 0
+[size] 1400 800
+[pos] -1 -1
+[sst_width] 220
+[signals_width] 280
+[sst_expanded] 1
+[sst_vpaned_height] 200
+@200
+-Testbench: entradas y salidas
+@28
+control_TB.SH
+@28
+control_TB.LDA
+@28
+control_TB.INIT
+@28
+control_TB.DV0
+@28
+control_TB.DONE
+@28
+control_TB.DEC
+@28
+control_TB.MSB
+@28
+control_TB.clk
+@28
+control_TB.init_in
+@28
+control_TB.rst
+@28
+control_TB.z
+@200
+-Dentro de uut (señales internas)
+@24
+control_TB.uut.state[2:0]

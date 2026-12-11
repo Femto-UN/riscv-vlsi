@@ -3,7 +3,7 @@
 **Proyecto:** `tt_um_femto` — UNAL's RISC-V  
 **Silicio:** Tiny Tapeout SKY 25b, mux 238  
 **Módulos:** `MappedSPIFlash.v`, `femtorv32_quark.v`, `femto.v`  
-**Fuente principal:** [`bugs_MappedSPIFlash.md`](../femtoRV/bugs_MappedSPIFlash.md)
+**Fuente principal:** [`bugs_MappedSPIFlash.md`](../tinytapeout/Docs/bugs_MappedSPIFlash.md)
 
 ## 1. Resumen
 

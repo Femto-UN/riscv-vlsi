@@ -34,7 +34,7 @@ Los pasos se hacen en orden. Cada sección indica cómo comprobar que quedó bie
 | **xPack RISC-V GCC** | Compila los programas (firmware) que ejecuta el procesador | Firmware |
 | Gowin EDA | Place & route con la herramienta del fabricante, para el femto_UN completo en la FPGA | FPGA (`femto_UN/fpga`) |
 | **Docker + LibreLane** | Flujo físico de Tiny Tapeout: del Verilog al layout (GDS) | GDS |
-| netlistsvg, ngspice | Diagramas del netlist y simulación eléctrica | Opcional |
+| netlistsvg | Diagramas del circuito que genera Yosys | Opcional |
 
 Las simulaciones no necesitan Docker, Gowin ni el PDK. Para empezar basta con las secciones 1.2 a 1.6; las demás se instalan cuando se llegue a esa parte del flujo.
 
@@ -152,7 +152,7 @@ El [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) es una distri
 
 ## 1.5 Python y cocotb
 
-[cocotb](https://www.cocotb.org/) permite escribir los testbenches en Python: Python genera los estímulos (reloj, reset, datos por la UART, modelos de las memorias SPI) y revisa los resultados con `assert`, mientras Icarus simula el Verilog. En este repositorio lo usan `design/vlsi/tinytapeout` (`make cocotb`), `design/vlsi/femto_UN/test` y `design/femto_UN_fabricated/test`.
+[cocotb](https://www.cocotb.org/) permite escribir los testbenches en Python: Python genera los estímulos (reloj, reset, datos por la UART, modelos de las memorias SPI) y revisa los resultados con `assert`, mientras Icarus simula el Verilog. En este repositorio lo usan `design/vlsi/tinytapeout` (`make cocotb`), `design/femto_UN_fabricated/verification` y `design/femto_UN_fabricated/test`.
 
 1. Crear un entorno virtual de Python solo para cocotb, con el Python del sistema:
 
@@ -222,7 +222,7 @@ cd ~/riscv-vlsi/design/vlsi/tinytapeout/firmware/firmware_words_src && make
 cd ../asm && make CROSS=riscv-none-elf
 ```
 
-En `design/vlsi/femto_UN/test/firmware` el prefijo lleva el guion final: `make CROSS=riscv-none-elf-`.
+En `design/femto_UN_fabricated/verification/firmware` el prefijo lleva el guion final: `make CROSS=riscv-none-elf-`.
 
 > El firmware que usan las simulaciones ya viene compilado en el repositorio (`firmware_flash.hex`); compilarlo solo hace falta para cambiar el programa.
 
@@ -266,14 +266,6 @@ npm install -g --prefix ~/.local netlistsvg
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc
 source ~/.bashrc
 which netlistsvg
-```
-
-### ngspice (simulación eléctrica)
-
-Para las simulaciones SPICE de `design/vlsi/femtoRV/spice`:
-
-```bash
-sudo apt install -y ngspice
 ```
 
 ### arduino-cli (emulador de flash en el ESP32-C6)

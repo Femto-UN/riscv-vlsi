@@ -1,31 +1,20 @@
-TARGET=div
-TOP=div
-
-OBJS = div.v
-PER_OBJS = perip_div.v $(OBJS)
-
-BUILD_DIR = build
-
-all: sim
+# Divisor (div.v) y su periférico (perip_div.v)
+#   make sim       simula el bloque divisor        → make ver
+#   make sim_per   simula el divisor como periférico → make ver_per
+#   make clean
+include ../../../sim_common/salidas.mk
 
 sim:
-	rm -f a.out *.vcd
-	iverilog -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27  $(TARGET)_TB.v $(OBJS)
-	vvp a.out
-	gtkwave $(TARGET)_TB.vcd
+	@mkdir -p $(OUT)
+	iverilog -o $(OUT)/div.vvp div_TB.v div.v
+	cd $(OUT) && vvp div.vvp
 
 sim_per:
-	rm -f a.out *.vcd
-	iverilog -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27  perip_$(TARGET)_TB.v $(PER_OBJS)
-	vvp a.out
-	gtkwave perip_$(TARGET)_TB.vcd
+	@mkdir -p $(OUT)
+	iverilog -o $(OUT)/perip_div.vvp perip_div_TB.v perip_div.v div.v
+	cd $(OUT) && vvp perip_div.vvp
 
-
-svg: $(OBJS)
-	yosys -p "prep -top ${TARGET}; write_json ${TARGET}.json" ${OBJS}
-	netlistsvg ${TARGET}.json -o ${TARGET}.svg  #--skin default.svg
-	yosys -p "prep -top ${TARGET} -flatten; write_json ${TARGET}_flat.json" ${OBJS}
-	netlistsvg ${TARGET}_flat.json -o ${TARGET}_flat.svg  #--skin default.svg
-
-clean:
-	rm -rf *.out *.vcd *.svg *.json
+ver:     ; gtkwave $(OUT)/div_TB.vcd div.gtkw
+ver_per: ; gtkwave $(OUT)/perip_div_TB.vcd perip_div.gtkw
+clean:   ; rm -rf $(OUT)
+.PHONY: sim sim_per ver ver_per clean

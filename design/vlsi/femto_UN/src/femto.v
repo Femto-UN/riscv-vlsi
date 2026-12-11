@@ -163,7 +163,9 @@ module femto #(
 
 `ifdef BENCH
    always @(posedge clk) begin
-      if(cs[5] & wr ) begin
+   // Solo simulación: imprime en la terminal lo que se escribe en el registro de
+   // datos de la UART (0x0040_0008), no las escrituras al registro de control.
+      if(cs[5] & wr & (mem_address[4:0] == 5'h08)) begin
 	 $write("%c", mem_wdata[7:0] );
 	 $fflush(32'h8000_0001);
       end

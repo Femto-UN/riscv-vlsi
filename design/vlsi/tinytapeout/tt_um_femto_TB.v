@@ -33,7 +33,7 @@ tt_um_femto uut(
     .clk    (CLK),
     .ena    (ena),
     .rst_n  (RESET),
-`ifndef BENCH
+`ifdef USE_POWER_PINS
     .VPWR   (VPWR),
     .VGND   (VGND),
 `endif
@@ -102,7 +102,7 @@ always #(tck/2) CLK <= ~CLK;
 
   // Fin de la simulación: respuesta del programa + MARGEN, o corte en MAX_CICLOS
   reg fin_estimulos = 0;
-  // La UART del femto_UN está configurada para 27 MHz: 16*(27000000/115200/16) = 224 ciclos por bit.
+  // Cada bit de la UART dura 208 ciclos de reloj (divisor de 13 x 16), en el RTL y en las netlists.
   // Objetivo: firmware_flash.hex envía "Hello World " (12 bytes) leído de la RAM.
   // Medido en RTL: termina en ~102 000 ciclos (objetivo + MARGEN); MAX_CICLOS = 1.2 x eso.
   // Con -DBENCH el propio femto.v ya imprime lo que se envía, así que tb_limite no lo repite.
@@ -111,12 +111,7 @@ always #(tck/2) CLK <= ~CLK;
 `else
   localparam MOSTRAR_UART = 1;
 `endif
-`ifdef USE_POWER_PINS
-  // La netlist fabricada usa un divisor de 13 en la UART: 16*13 = 208 ciclos por bit.
   localparam CICLOS_BIT = 208;
-`else
-  localparam CICLOS_BIT = 224;
-`endif
   tb_limite #(.MAX_CICLOS(125000), .MARGEN(50000), .CICLOS_POR_BIT(CICLOS_BIT), .MOSTRAR(MOSTRAR_UART),
               .BYTES_OBJETIVO(12))
     limite (.clk(CLK), .txd(TXD), .fin_estimulos(fin_estimulos));
@@ -138,12 +133,18 @@ always #(tck/2) CLK <= ~CLK;
 
     if (!$value$plusargs("vcd=%s", archivo_vcd)) archivo_vcd = "tt_um_femto_TB.vcd";
     $dumpfile(archivo_vcd);
-    $dumpvars(0, uut);
-    $dumpvars(1, flash0);
+    $dumpvars(1, tt_um_femto_TB);   // pines del chip vistos desde el testbench
 `ifdef SIM
-    for(idx = 0; idx < 32; idx = idx +1)  $dumpvars(0, tt_um_femto_TB.uut.femto0.CPU.registerFile[idx]);
-    for(idx = 0; idx < 64; idx = idx +1)  $dumpvars(0, tt_um_femto_TB.flashram0.mem[idx]);
+    $dumpvars(0, uut);              // RTL: todas las señales internas
+`else
+    $dumpvars(0, uut.clk, uut.rst_n, uut.ui_in, uut.uo_out);   // netlists: solo los pines (adentro hay miles de compuertas)
 `endif
+    $dumpvars(1, flash0);
+    $dumpvars(1, flashram0);
+`ifdef SIM   // solo RTL: en las netlists el banco de registros ya no existe con ese nombre
+    for(idx = 0; idx < 32; idx = idx +1)  $dumpvars(0, tt_um_femto_TB.uut.femto0.CPU.registerFile[idx]);
+`endif
+    for(idx = 0; idx < 64; idx = idx +1)  $dumpvars(0, tt_um_femto_TB.flashram0.mem[idx]);
 
     #0   RXD   = 1;
     #0   RESET = 0;

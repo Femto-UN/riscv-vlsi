@@ -6,21 +6,21 @@ El procesador se comunica con el mundo por **periféricos**: bloques que se leen
 
 ## 5.1 Periféricos y cómo simularlos
 
-Los periféricos están en `design/vlsi/tinytapeout/cores/` (hay una copia igual en `design/vlsi/femtoRV/cores/`).
+Los periféricos están en `design/vlsi/tinytapeout/cores/`. Cada simulación tiene su `make ver...`, que abre GTKWave con las entradas y salidas del testbench y las señales internas del bloque.
 
 | Carpeta | Periférico | Comando |
 |---|---|---|
-| `mult/` | Multiplicador | `make sim` (bloque) · `make sim_per` (como periférico) |
-| `div/` | Divisor | `make sim` · `make sim_per` |
-| `mult_ASM/` | Multiplicador con máquina de estados | `make iversim` · `make simcontrol` (solo la máquina de estados) |
-| `divider_ASM/` | Divisor con máquina de estados | `make iversim` |
-| `divider_ASM/div_16/` | Divisor de 16 bits | `make iversim` · `make simcontrol` |
-| `dpRAM/` | Memoria de doble puerto | `make iversim` |
-| `spi_flash/` | Controlador de la flash SPI | `make -f Makefile.lattice sim` |
+| `mult/` | Multiplicador | `make sim` (bloque) → `make ver` · `make sim_per` (como periférico) → `make ver_per` |
+| `div/` | Divisor | `make sim` → `make ver` · `make sim_per` → `make ver_per` |
+| `mult_ASM/` | Multiplicador con máquina de estados | `make sim` → `make ver` · `make sim_control` (solo la máquina de estados) → `make ver_control` |
+| `divider_ASM/` | Periférico divisor | `make sim_per` → `make ver_per` |
+| `divider_ASM/div_16/` | Divisor de 16 bits con máquina de estados | `make sim` → `make ver` · `make sim_control` → `make ver_control` |
+| `dpRAM/` | Memoria de doble puerto | `make sim_per` → `make ver_per` |
+| `spi_flash/` | Controlador de la flash SPI del chip fabricado | `make sim` → `make ver` |
 
-Estas simulaciones abren GTKWave al terminar. Los `simcontrol` y el de `dpRAM` imprimen `OK` en la consola si la prueba pasa.
+Los `sim_control` y el de `dpRAM` imprimen `OK` en la consola si la prueba pasa. Las salidas quedan en RAM, como en el capítulo 2.
 
-La UART y los controladores de memoria SPI del diseño fabricado también tienen pruebas con cocotb en `design/vlsi/femto_UN/test` (`make unit`).
+La UART y los controladores de memoria SPI del diseño fabricado también tienen pruebas con cocotb en `design/femto_UN_fabricated/verification` (`make unit`).
 
 ---
 

@@ -1,31 +1,20 @@
-TARGET=mult
-TOP=mult
-
-OBJS = mult.v
-PER_OBJS = perip_mult.v $(OBJS)
-
-BUILD_DIR = build
-
-all: sim
+# Multiplicador (mult.v) y su periférico (perip_mult.v)
+#   make sim       simula el bloque multiplicador          → make ver
+#   make sim_per   simula el multiplicador como periférico → make ver_per
+#   make clean
+include ../../../sim_common/salidas.mk
 
 sim:
-	rm -f a.out *.vcd
-	iverilog -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27  $(TARGET)_TB.v $(OBJS)
-	vvp a.out
-	gtkwave $(TARGET)_TB.vcd
+	@mkdir -p $(OUT)
+	iverilog -o $(OUT)/mult.vvp mult_TB.v mult.v
+	cd $(OUT) && vvp mult.vvp
 
 sim_per:
-	rm -f a.out *.vcd
-	iverilog -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27  perip_$(TARGET)_TB.v $(PER_OBJS)
-	vvp a.out
-	gtkwave perip_$(TARGET)_TB.vcd
+	@mkdir -p $(OUT)
+	iverilog -o $(OUT)/perip_mult.vvp perip_mult_TB.v perip_mult.v mult.v
+	cd $(OUT) && vvp perip_mult.vvp
 
-
-svg: $(OBJS)
-	yosys -p "prep -top ${TARGET}; write_json ${TARGET}.json" ${OBJS}
-	netlistsvg ${TARGET}.json -o ${TARGET}.svg  #--skin default.svg
-	yosys -p "prep -top ${TARGET} -flatten; write_json ${TARGET}_flat.json" ${OBJS}
-	netlistsvg ${TARGET}_flat.json -o ${TARGET}_flat.svg  #--skin default.svg
-
-clean:
-	rm -rf *.out *.vcd *.svg *.json
+ver:     ; gtkwave $(OUT)/mult_TB.vcd mult.gtkw
+ver_per: ; gtkwave $(OUT)/perip_mult_TB.vcd perip_mult.gtkw
+clean:   ; rm -rf $(OUT)
+.PHONY: sim sim_per ver ver_per clean

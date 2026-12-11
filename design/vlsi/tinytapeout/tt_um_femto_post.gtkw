@@ -1,0 +1,87 @@
+[*] femto_UN: netlist sintetizado con Yosys (make sim_post / make ver_post), señales vistas desde los pines
+[*] Se abre con el comando "make ver..." de la carpeta; el VCD se pasa como argumento.
+[timestart] 0
+[size] 1400 800
+[pos] -1 -1
+[sst_width] 260
+[signals_width] 300
+[sst_expanded] 1
+[sst_vpaned_height] 220
+@200
+-Reloj y reset
+@28
+tt_um_femto_TB.CLK
+@28
+tt_um_femto_TB.RESET
+@200
+-Bus de la flash
+@28
+tt_um_femto_TB.spi_cs
+@28
+tt_um_femto_TB.spi_clk
+@28
+tt_um_femto_TB.spi_mosi
+@28
+tt_um_femto_TB.spi_miso_flash
+@22
+tt_um_femto_TB.flash0.spi_cmd[7:0]
+@22
+tt_um_femto_TB.flash0.spi_addr[23:0]
+@200
+-Bus de la RAM
+@28
+tt_um_femto_TB.spi_cs_n_ram
+@28
+tt_um_femto_TB.spi_clk_ram
+@28
+tt_um_femto_TB.spi_mosi_ram
+@28
+tt_um_femto_TB.spi_miso_ram
+@22
+tt_um_femto_TB.flashram0.instruction[7:0]
+@22
+tt_um_femto_TB.flashram0.Saddr[14:0]
+@22
+tt_um_femto_TB.flashram0.dataReg[7:0]
+@200
+-RAM: frase guardada
+@820
+tt_um_femto_TB.flashram0.\mem[0][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[1][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[2][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[3][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[4][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[5][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[6][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[7][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[8][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[9][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[10][7:0]
+@820
+tt_um_femto_TB.flashram0.\mem[11][7:0]
+@200
+-UART y LED
+@28
+tt_um_femto_TB.TXD
+@28
+tt_um_femto_TB.RXD
+@28
+tt_um_femto_TB.LEDS
+@200
+-Entradas y salidas del chip
+@22
+tt_um_femto_TB.uut.ui_in[7:0]
+@22
+tt_um_femto_TB.uut.uo_out[7:0]
+[pattern_trace] 1
+[pattern_trace] 0

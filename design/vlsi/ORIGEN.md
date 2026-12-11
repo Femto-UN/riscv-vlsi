@@ -22,3 +22,15 @@ El resto de `Docs/` (diagramas, scripts y capturas propias) sí se copió.
 
 - Se copiaron los archivos sin el historial de git; el historial completo está en el repositorio original.
 - `femtoRV/OpenLane/src/magic` no se copió: en el repositorio original es una referencia a submódulo sin `.gitmodules`.
+
+## Limpieza (diciembre de 2026)
+
+Se quitó lo que ya no usa ningún flujo del repositorio. Sigue disponible en el repositorio original:
+
+- `femtoRV/`: versión anterior del SoC (dos buses SPI) con el flujo de OpenLane 1, resultados de síntesis y simulaciones SPICE. La reemplazan `tinytapeout/` y el flujo de Tiny Tapeout con LibreLane.
+- Archivos sueltos de la raíz (`femto.v`, `MappedSPIRAM.v`, `readme_cain`, `readme_openlane.txt`, `test_tiny_TO_chip`).
+- En `femto_UN/src/`, el RTL que no usa el procesador mejorado (núcleos sin interrupciones, controladores de dos buses, multiplicador y BRAM).
+- En `tinytapeout/`, la copia vieja de `femto.v`, modelos de celdas repetidos y vistas de GTKWave de la versión de dos buses.
+- En `tinytapeout/cores/`, núcleos alternativos (`cpu/`), copias que no se usan (`bram/`, `uart/`), versiones viejas de los controladores y resultados de síntesis.
+
+La suite de verificación del diseño fabricado (`femto_UN/test/`) se movió a [`../femto_UN_fabricated/verification/`](../femto_UN_fabricated/verification/).

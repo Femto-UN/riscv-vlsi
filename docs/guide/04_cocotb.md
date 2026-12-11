@@ -198,9 +198,13 @@ Tarda cerca de un minuto y medio. Al final:
 
 ## 4.7 Ejercicio: escribir una prueba nueva
 
-Una prueba que sume `20 + 22` en el procesador y guarde el resultado en la RAM. Al final de `test_tt_um_femto.py`:
+Una prueba que sume `20 + 22` en el procesador y guarde el resultado en la RAM. Se agrega al final de `test_tt_um_femto.py` desde la terminal, copiando y pegando este bloque completo (`cat >> archivo <<'EOF' ... EOF` agrega lo que está entre las dos marcas, con los espacios exactos; en Python los espacios del inicio de cada línea importan):
 
-```python
+```bash
+cd ~/riscv-vlsi/design/vlsi/tinytapeout
+cat >> test_tt_um_femto.py <<'EOF'
+
+
 @cocotb.test()
 async def test_mi_prueba(dut):
     """Suma 20 + 22 en x6 y guarda el resultado en la primera palabra de la RAM."""
@@ -213,6 +217,7 @@ async def test_mi_prueba(dut):
     await chip.run_until(fin)
     chip.check({5: 20, 6: 43})          # error a propósito: debería ser 42
     assert chip.ram.mem[0] == 42, f"RAM[0] = {chip.ram.mem[0]}"
+EOF
 ```
 
 **1. Correrla con el error:**
@@ -223,15 +228,23 @@ make cocotb COCOTB_TEST_FILTER=test_mi_prueba
 
 ```text
 AssertionError: registros incorrectos: x6 = 42 (se esperaba 43)
+...
 ** test_tt_um_femto.test_mi_prueba   FAIL
 ** TESTS=1 PASS=0 FAIL=1 SKIP=0
+make: *** [Makefile:58: cocotb] Error 2
 ```
 
 ![La prueba falla y dice por qué](img/cap04/02_mi_prueba_fail.png)
 
-cocotb muestra qué registro tenía qué valor: no hace falta abrir las ondas para saber qué pasó.
+cocotb muestra qué registro tenía qué valor: no hace falta abrir las ondas para saber qué pasó. El `Error 2` del final es de `make`, que avisa que alguna prueba falló.
 
 **2. Corregir** el `43` por `42` y correr otra vez:
+
+```bash
+sed -i 's/6: 43})          # error a propósito: debería ser 42/6: 42})/' test_tt_um_femto.py
+make cocotb COCOTB_TEST_FILTER=test_mi_prueba
+```
+
 
 ```text
 ** test_tt_um_femto.test_mi_prueba   PASS
@@ -285,6 +298,8 @@ El resultado esperado es **74 de 98**. Los fallos no son errores de las pruebas:
 | `cocotb-config: command not found` o `make: *** No rule to make target 'Makefile.sim'` | El entorno de cocotb no está activo: escribir `cocotb` (o `source ~/oss-cad-suite/environment`). |
 | `Failed to import encodings module` | cocotb se instaló en un `venv` del sistema y choca con el `vvp` del OSS CAD Suite: usar el cocotb del OSS CAD (capítulo 1, sección 1.5). |
 | `ModuleNotFoundError: No module named 'test_...'` | `COCOTB_TEST_MODULES` no coincide con el nombre del archivo `.py` (sin la extensión), o se corrió `make` en otra carpeta. |
+| `No tests left after filtering with: ...` | Ninguna prueba se llama así: el nombre de `COCOTB_TEST_FILTER` está mal escrito o la prueba no quedó en el archivo (`grep -n "nombre" test_tt_um_femto.py`). |
+| `IndentationError` | Los espacios del inicio de las líneas no coinciden: `@cocotb.test()` y `async def` van pegados al borde izquierdo y el cuerpo con 4 espacios. |
 | `AttributeError: ... has no attribute 'xxx'` | La señal no existe con ese nombre en el módulo de Verilog: revisar `dut.<nombre>` contra los puertos. |
 | La prueba se queda corriendo mucho tiempo | Un `await` espera algo que nunca pasa. `run_until` tiene un máximo de ciclos y termina con `el PC no llegó a ...`; en pruebas propias, usar `ClockCycles` o `Timer` con límite. |
 | `Using PLUSARGS is deprecated` | Aviso de cocotb 2.x; no afecta el resultado. |

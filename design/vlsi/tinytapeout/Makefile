@@ -10,6 +10,7 @@
 #
 # Las salidas (ejecutables, VCD, netlist) quedan en RAM: ver ../sim_common/salidas.mk
 # Cada "make ver..." abre GTKWave con las señales ya puestas (archivos .gtkw).
+# Con DESDE, HASTA y MARCA abre en un intervalo: make ver DESDE=93us HASTA=105us
 
 TOP = tt_um_femto
 
@@ -110,10 +111,28 @@ svg:
 	@echo "Diagrama: femto.svg"
 
 # ---------------------------------------------------------------- formas de onda
-ver:        ; gtkwave $(OUT)/$(TOP)_TB.vcd         $(TOP)_sim.gtkw
-ver_cocotb: ; gtkwave $(OUT)/cocotb/$(TOP)_cocotb.vcd $(TOP)_cocotb.gtkw
-ver_post:   ; gtkwave $(OUT)/$(TOP)_post.vcd        $(TOP)_post.gtkw
-ver_gl:     ; gtkwave $(OUT)/$(TOP)_gl.vcd          $(TOP)_gl.gtkw
+# Abrir en un intervalo y con el marcador en un instante (opcional):
+#   make ver DESDE=93us HASTA=105us MARCA=104200ns
+VER_TCL  = $(OUT)/ver.tcl
+VER_ARGS = $(if $(DESDE)$(MARCA),-S $(VER_TCL))
+define VER_PREP
+@mkdir -p $(OUT); rm -f $(VER_TCL); touch $(VER_TCL)
+$(if $(DESDE),@printf 'gtkwave::setZoomRangeTimes %s %s\n' '$(DESDE)' '$(or $(HASTA),$(DESDE))' >> $(VER_TCL))
+$(if $(MARCA),@printf 'gtkwave::setMarker %s\n' '$(MARCA)' >> $(VER_TCL))
+endef
+
+ver:
+	$(VER_PREP)
+	gtkwave $(VER_ARGS) $(OUT)/$(TOP)_TB.vcd $(TOP)_sim.gtkw
+ver_cocotb:
+	$(VER_PREP)
+	gtkwave $(VER_ARGS) $(OUT)/cocotb/$(TOP)_cocotb.vcd $(TOP)_cocotb.gtkw
+ver_post:
+	$(VER_PREP)
+	gtkwave $(VER_ARGS) $(OUT)/$(TOP)_post.vcd $(TOP)_post.gtkw
+ver_gl:
+	$(VER_PREP)
+	gtkwave $(VER_ARGS) $(OUT)/$(TOP)_gl.vcd $(TOP)_gl.gtkw
 
 clean:
 	rm -rf build femto.svg $(OUT)

@@ -1,0 +1,31 @@
+[*] Memoria de doble puerto (make sim_per / make ver_per)
+[*] Se abre con "make ver..." de la carpeta; el VCD se pasa como argumento.
+[timestart] 0
+[size] 1400 800
+[pos] -1 -1
+[sst_width] 220
+[signals_width] 280
+[sst_expanded] 1
+[sst_vpaned_height] 200
+@200
+-Testbench: entradas y salidas
+@22
+perip_dpram_TB.d_out[15:0]
+@22
+perip_dpram_TB.addr[15:0]
+@28
+perip_dpram_TB.clk
+@28
+perip_dpram_TB.cs
+@22
+perip_dpram_TB.d_in[15:0]
+@28
+perip_dpram_TB.rd
+@28
+perip_dpram_TB.reset
+@28
+perip_dpram_TB.wr
+@200
+-Dentro de uut (señales internas)
+@22
+perip_dpram_TB.uut.counter[15:0]

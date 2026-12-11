@@ -1,58 +1,56 @@
-TARGET=femto
-TOP=femto
-OPENLANE_SYNT=../OpenLane/designs/femto/runs/full_guide/results/synthesis/
-OPENLANE_TOP=femto
-TINYTO_TOP=tt_um_femto
-# PDK de SkyWater 130 (volare/ciel); se cambia con  make PDK_ROOT=...
-PDK_ROOT ?= $(HOME)/.volare
+# Simulación del femto_UN (bus SPI único e interrupciones)
+#
+#   make sim          testbench en Verilog: Hello World por la UART      → make ver
+#   make cocotb       10 pruebas automáticas con cocotb                   → make ver_cocotb
+#   make sintesis     síntesis con Yosys y las celdas de SkyWater 130 nm
+#   make sim_post     simula el netlist sintetizado con el mismo testbench → make ver_post
+#   make tt_um_femto  simula el netlist post-layout del chip fabricado     → make ver_gl
+#   make svg          dibuja el circuito con netlistsvg
+#   make clean        borra lo generado
+#
+# Las salidas (ejecutables, VCD, netlist) quedan en RAM: ver ../sim_common/salidas.mk
+# Cada "make ver..." abre GTKWave con las señales ya puestas (archivos .gtkw).
+
+TOP = tt_um_femto
+
+# RTL del procesador
+SRC = ../femto_UN/src
+OBJS  = $(SRC)/femto.v
+OBJS += $(SRC)/femtorv32_quark_un_irq.v
+OBJS += $(SRC)/MappedSPIBus.v
+OBJS += $(SRC)/perip_uart.v
+OBJS += $(SRC)/uart.v
+
+# Modelos del testbench: flash, RAM FM25V02 y límite de ciclos
+SIM_OBJS  = cores/sim_spi_flash/spiflash.v
+SIM_OBJS += cores/sim_spi_ram/spiram.v
+SIM_OBJS += ../sim_common/tb_limite.v
+
+# Modelos de las celdas de sky130 (simulación de netlists)
+SKY_OBJS = verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v
+
+# PDK de SkyWater 130 nm: por defecto el que instala create_SDK_TinyTapeOut.sh
+# (capítulo 1 de la guía). Otra ruta:  make sintesis PDK_ROOT=...
+PDK_ROOT ?= $(HOME)/ttsky25b-sdk/docker/pdk
 PDK      ?= sky130A
-SKY_LIB_TECH = $(PDK_ROOT)/$(PDK)/libs.tech/openlane/
+LIB      ?= $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
 
-OBJS = ../femto_UN/src/femto.v
-//OBJS+= ../femto_UN/src/femtorv32_quark.v
-OBJS+= ../femto_UN/src/femtorv32_quark_un_irq.v
-OBJS+= ../femto_UN/src/perip_uart.v
-OBJS+= ../femto_UN/src/uart.v
-OBJS+= ../femto_UN/src/perip_mult.v
-OBJS+= ../femto_UN/src/mult.v
-OBJS+= ../femto_UN/src/bram.v
-OBJS+= ../femto_UN/src/MappedSPIFlash.v
-OBJS+= ../femto_UN/src/MappedSPIRAM.v
-OBJS+= ../femto_UN/src/MappedSPIBus.v
-
-//OBJS+= cores/spi_flash/MappedSPIFlash.v
-SIM_OBJS = cores/sim_spi_flash/spiflash.v
-SIM_OBJS+= cores/sim_spi_ram/spiram.v
-SIM_OBJS+= ../sim_common/tb_limite.v
-SIM_OBJS_SKY = verilog_model/sky130_fd_sc_hd.v
-SIM_OBJS_SKY += verilog_model/primitives.v
-
-# Salidas de simulación en RAM (/tmp o /dev/shm): ver ../sim_common/salidas.mk
 include ../sim_common/salidas.mk
 
-BUILD_DIR = build
+.PHONY: sim cocotb sintesis sim_post tt_um_femto svg ver ver_cocotb ver_post ver_gl clean
 
-all: $(TARGET).fs
-
-$(TARGET).fs: 
-	gw_sh  soc_flash_src.tcl
-
-${TARGET}.svf : ${TARGET}.bit
-
-sim: 
+# ---------------------------------------------------------------- RTL
+sim:
 	@mkdir -p $(OUT)
-	iverilog -o $(OUT)/sim.vvp -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27 tt_um_femto_TB.v ${OBJS} ${SIM_OBJS}
-	vvp $(OUT)/sim.vvp +vcd=$(OUT)/tt_um_femto_TB.vcd
-	@echo "Formas de onda: $(OUT)/tt_um_femto_TB.vcd   (make ver)"
+	iverilog -o $(OUT)/sim.vvp -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27 \
+		$(TOP)_TB.v $(OBJS) $(SIM_OBJS)
+	vvp $(OUT)/sim.vvp +vcd=$(OUT)/$(TOP)_TB.vcd
+	@echo "Formas de onda: $(OUT)/$(TOP)_TB.vcd   (make ver)"
 
-# Ver formas de onda (las simulaciones ya no abren GTKWave solas)
-ver:        ; gtkwave $(OUT)/tt_um_femto_TB.vcd
-ver_post:   ; gtkwave $(OUT)/femto_TB.vcd
-ver_cocotb: ; gtkwave $(OUT)/cocotb/tt_um_femto_cocotb.vcd
-
+# ---------------------------------------------------------------- cocotb
 # Se evalúa solo al correr 'make cocotb' (así no avisa si el venv de cocotb no está activo)
 COCOTB_MAKEFILES = $(shell cocotb-config --makefiles 2>/dev/null)
-COCOTB_SOURCES := $(abspath tt_um_femto_cocotb.v $(OBJS))
+COCOTB_SOURCES := $(abspath $(TOP)_cocotb.v $(OBJS))
 
 cocotb:
 	@mkdir -p build/cocotb   # aquí queda programa_fpga.bin (lo usa femto_UN/fpga)
@@ -61,90 +59,61 @@ cocotb:
 		TOPLEVEL_LANG=verilog \
 		VERILOG_SOURCES="$(COCOTB_SOURCES)" \
 		COMPILE_ARGS="-DBENCH" \
-		TOPLEVEL=tt_um_femto_cocotb \
-		COCOTB_TEST_MODULES=test_tt_um_femto \
+		TOPLEVEL=$(TOP)_cocotb \
+		COCOTB_TEST_MODULES=test_$(TOP) \
 		COCOTB_RESULTS_FILE=$(OUT)/cocotb/results.xml \
 		SIM_BUILD=$(OUT)/cocotb \
-		PLUSARGS="+vcd=$(OUT)/cocotb/tt_um_femto_cocotb.vcd"
+		PLUSARGS="+vcd=$(OUT)/cocotb/$(TOP)_cocotb.vcd"
 
-#conda install -c conda-forge click
-# o sudo pip3 install Click
+# ---------------------------------------------------------------- síntesis
+$(LIB):
+	@echo "No se encontró la librería de celdas: $(LIB)"
+	@echo "Instale el PDK (guía, sección 1.8) o indique la ruta: make $(MAKECMDGOALS) PDK_ROOT=<ruta>"
+	@false
 
-prepare_libs:
-	#rm -rf tmp synthesis
-	mkdir -p synthesis
-	mkdir -p tmp/routing
-	mkdir -p tmp/synthesis/blackbox
-	mkdir -p tmp/cts
-	mkdir -p logs/synthesis/
-	mkdir -p synthesis/blackbox/
-	rm -rf tmp/synthesis/*.list  tmp/cts/*
-
-#	scripts/openroad -exit -no_init -python scripts/odbpy/lefutil.py get_metal_layers -o tmp/layers.list $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef
-	scripts/mergeLef.py -o tmp/merged.nom.lef -i $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__nom.tlef $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lef/sky130_ef_sc_hd.lef
-	scripts/mergeLef.py -o tmp/merged.min.lef -i $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__min.tlef $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lef/sky130_ef_sc_hd.lef
-	scripts/mergeLef.py -o tmp/merged.max.lef -i $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/techlef/sky130_fd_sc_hd__max.tlef $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lef/sky130_fd_sc_hd.lef $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lef/sky130_ef_sc_hd.lef
-	scripts/mergeLib.py --output tmp/synthesis/merged.lib --name sky130A_merged $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
-	cat ${SKY_LIB_TECH}/sky130_fd_sc_hd/drc_exclude.cells ${SKY_LIB_TECH}/sky130_fd_sc_hd/no_synth.cells > tmp/synthesis/trimmed.lib.exclude.list
-	scripts/libtrim.py --cell-file tmp/synthesis/trimmed.lib.exclude.list --output tmp/synthesis/trimmed.lib tmp/synthesis/merged.lib
-	cat ${SKY_LIB_TECH}/sky130_fd_sc_hd/drc_exclude.cells > tmp/cts/cts.lib.exclude.list
-	scripts/libtrim.py --cell-file tmp/cts/cts.lib.exclude.list --output tmp/cts/cts.lib $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
-	cat ${SKY_LIB_TECH}/sky130_fd_sc_hd/drc_exclude.cells > tmp/cts/cts-fastest.lib.exclude.list
-	scripts/libtrim.py --cell-file tmp/cts/cts-fastest.lib.exclude.list --output tmp/cts/cts-fastest.lib $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ff_n40C_1v95.lib
-	cat ${SKY_LIB_TECH}/sky130_fd_sc_hd/drc_exclude.cells > tmp/cts/cts-slowest.lib.exclude.list
-	scripts/libtrim.py --cell-file tmp/cts/cts-slowest.lib.exclude.list --output tmp/cts/cts-slowest.lib $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__ss_100C_1v60.lib
-	scripts/new_tracks.py -i $(PDK_ROOT)/$(PDK)/libs.tech/openlane/sky130_fd_sc_hd/tracks.info -o tmp/routing/config.tracks
-	cp $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/verilog/sky130_fd_sc_hd__blackbox.v  synthesis/blackbox/
-	yosys -c scripts/yosys/blackbox.tcl
-	@verilator -Wall --lint-only --Wno-DECLFILENAME --top-module ${TARGET} synthesis/blackbox/sky130_fd_sc_hd__blackbox.v ${OBJS}  -Wno-fatal --relative-includes | tee -i logs/synthesis/linter.log /dev/null
-	sed -E 's/^([[:space:]]+)pg_pin(.*)/\1pin\2\n\1    direction : "inout";/g' $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib > tmp/synthesis/1-sky130_fd_sc_hd__tt_025C_1v80.no_pg.lib
-	sed -E 's/^([[:space:]]+)pg_pin(.*)/\1pin\2\n\1    direction : "inout";/g' ./synthesis/trimmed.lib > ./synthesis/1-trimmed.no_pg.lib
-	yosys -c scripts/yosys/synth.tcl 
-	cp out.v ${TARGET}_sky.v
-#	cp tmp/synthesis/trimmed.lib ./synthesis/
-sim_post_syn_sky: prepare_libs
+sintesis: $(LIB)
 	@mkdir -p $(OUT)
-	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/$@_PS.vpp -s $(TOP)_TB $(TARGET)_TB.v ${TARGET}_sky.v ${SIM_OBJS} ${SIM_OBJS_SKY}
-	vvp $(OUT)/$@_PS.vpp +vcd=$(OUT)/$(TOP)_TB.vcd
-	@echo "Formas de onda: $(OUT)/$(TOP)_TB.vcd   (make ver_post)"
-	#netlistsvg ${TARGET}.json -o ${TARGET}.svg  #--skin default.svg
-run_opensta:
-	sta -exit -no_init multi_corner.tcl |& tee  ./synthesis/2-sta.log
-#"sta -exit -no_init /openlane/scripts/openroad/sta/multi_corner.tcl |& tee /dev/null /openlane/designs/Mult_4/runs/RUN_2025.05.21_13.33.51/logs/synthesis/2-sta.log"
+	yosys -q -l $(OUT)/sintesis.log -p " \
+		read_verilog $(OBJS); \
+		hierarchy -check -top $(TOP); \
+		synth -top $(TOP) -flatten; \
+		dfflibmap -liberty $(LIB); \
+		abc -liberty $(LIB); \
+		setundef -zero; \
+		hilomap -singleton -hicell sky130_fd_sc_hd__conb_1 HI -locell sky130_fd_sc_hd__conb_1 LO; \
+		splitnets; opt_clean -purge; \
+		insbuf -buf sky130_fd_sc_hd__buf_2 A X; \
+		tee -o $(OUT)/sintesis_area.txt stat -liberty $(LIB); \
+		write_verilog -noattr -noexpr -nohex -nodec -defparam $(OUT)/$(TOP)_sky.v"
+	@grep -E "Chip area|Number of cells" $(OUT)/sintesis_area.txt
+	@echo "Netlist: $(OUT)/$(TOP)_sky.v   Reporte: $(OUT)/sintesis_area.txt"
 
-## ---------------------
-## post-synth simulation
-## ---------------------
-$(TOP).json:
-	yosys -v3 -l synth.log -p 'setattr -set keep 1 ; synth -flatten; synth_ecp5 -top SOC_flash -json $(TOP).json; write_verilog -attr2comment $(TOP)_synth.v' ${OBJS}
-#	yosys -v3 -l synth.log -p 'synth_ecp5 -top SOC_flash -json $(TOP).json; write_verilog -attr2comment $(TOP)_synth.v' ${OBJS}
+sim_post: sintesis
+	iverilog -o $(OUT)/sim_post.vvp -DFUNCTIONAL -DUNIT_DELAY=\#1 \
+		$(TOP)_TB.v $(OUT)/$(TOP)_sky.v $(SIM_OBJS) $(SKY_OBJS)
+	vvp $(OUT)/sim_post.vvp +vcd=$(OUT)/$(TOP)_post.vcd
+	@echo "Formas de onda: $(OUT)/$(TOP)_post.vcd   (make ver_post)"
 
- 
-femto:
-	cp ${OPENLANE_SYNT}/${OPENLANE_TOP}.v .
-	@mkdir -p $(OUT)
-	iverilog -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/${OPENLANE_TOP}.vpp -s ${OPENLANE_TOP}_TB ${OPENLANE_TOP}_TB.v ${OPENLANE_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v ../sim_common/tb_limite.v
-	vvp $(OUT)/${OPENLANE_TOP}.vpp +vcd=$(OUT)/${OPENLANE_TOP}_TB.vcd
-	@echo "Formas de onda: $(OUT)/${OPENLANE_TOP}_TB.vcd   (make ver_post)"
-svg: $(OBJS)
-	yosys -p "prep -top ${TARGET}; write_json ${TARGET}.json" -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27  ${OBJS}
-	netlistsvg ${TARGET}.json -o ${TARGET}.svg  #--skin default.svg
-	yosys -p "prep -top ${TARGET} -flatten; write_json ${TARGET}_flat.json" ${OBJS}
-	netlistsvg ${TARGET}_flat.json -o ${TARGET}_flat.svg  #--skin default.svg
-#-DFUNCTIONAL 
+# ---------------------------------------------------------------- netlist del chip fabricado
 tt_um_femto:
 	@mkdir -p $(OUT)
-	iverilog -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=#1  -o $(OUT)/${TINYTO_TOP}.vpp -s ${TINYTO_TOP}_TB ${TINYTO_TOP}_TB.v ${TINYTO_TOP}.v cores/sim_spi_flash/spiflash.v verilog_model/sky130_fd_sc_hd.v  cores/sim_spi_ram/spiram.v verilog_model/primitives.v ../sim_common/tb_limite.v
-	vvp $(OUT)/${TINYTO_TOP}.vpp +vcd=$(OUT)/${TINYTO_TOP}_TB.vcd
-	@echo "Formas de onda: $(OUT)/${TINYTO_TOP}_TB.vcd   (make ver)"
+	iverilog -o $(OUT)/gl.vvp -DUSE_POWER_PINS -DFUNCTIONAL -DUNIT_DELAY=\#1 \
+		$(TOP)_TB.v $(TOP).v $(SIM_OBJS) $(SKY_OBJS)
+	vvp $(OUT)/gl.vvp +vcd=$(OUT)/$(TOP)_gl.vcd
+	@echo "Formas de onda: $(OUT)/$(TOP)_gl.vcd   (make ver_gl)"
 
+# ---------------------------------------------------------------- diagrama
+svg:
+	@mkdir -p $(OUT)
+	yosys -q -p "prep -top femto; write_json $(OUT)/femto.json" $(OBJS)
+	netlistsvg $(OUT)/femto.json -o femto.svg
+	@echo "Diagrama: femto.svg"
+
+# ---------------------------------------------------------------- formas de onda
+ver:        ; gtkwave $(OUT)/$(TOP)_TB.vcd         $(TOP)_sim.gtkw
+ver_cocotb: ; gtkwave $(OUT)/cocotb/$(TOP)_cocotb.vcd $(TOP)_cocotb.gtkw
+ver_post:   ; gtkwave $(OUT)/$(TOP)_post.vcd        $(TOP)_post.gtkw
+ver_gl:     ; gtkwave $(OUT)/$(TOP)_gl.vcd          $(TOP)_gl.gtkw
 
 clean:
-	rm -rf impl obj_dir *svg a.out *.vcd *.json *.bit build *.vpp *.log SOC_flash_synth_sky SOC_flash_synth_sky.v ${OPENLANE_TOP}.vsky130_fd_sc_hd__blackbox.v
-	rm -rf $(OUT)
-
-configure: ${TARGET}.fs
-	sudo openFPGALoader -b tangprimer20k -m impl/pnr/project.fs
-
-# export PATH=$PATH:$(HOME)/Embedded/Gowin/IDE/bin
-#Install netlistsvg for svg generation
+	rm -rf build femto.svg $(OUT)

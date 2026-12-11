@@ -83,13 +83,13 @@ Valores de `stats/metrics.csv` del repositorio del shuttle.
 | Holgura de setup, esquina lenta (ss, 100 °C, 1,60 V) | −4,85 ns (peor caso) |
 | Potencia estimada, esquina típica | 6,58 mW |
 
-El precheck de Tiny Tapeout aprobó todas sus verificaciones. El reporte está en [`design/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/`](../../design/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/).
+El precheck de Tiny Tapeout aprobó todas sus verificaciones. El reporte está en [`design/femto_UN_fabricated/verification/238_tt_um_femto_UN/19103989012_gds/precheck_reports/`](../../design/femto_UN_fabricated/verification/238_tt_um_femto_UN/19103989012_gds/precheck_reports/).
 
 ## Verificación física y confirmación de fabricación
 
 ### DRC
 
-Reportes del precheck oficial de Tiny Tapeout en [`precheck_reports/`](../../design/vlsi/femto_UN/test/238_tt_um_femto_UN/19103989012_gds/precheck_reports/).
+Reportes del precheck oficial de Tiny Tapeout en [`precheck_reports/`](../../design/femto_UN_fabricated/verification/238_tt_um_femto_UN/19103989012_gds/precheck_reports/).
 
 | Chequeo | Herramienta | Violaciones |
 |---|---|---|

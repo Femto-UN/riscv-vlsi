@@ -1,32 +1,37 @@
-[*]
-[*] GTKWave Analyzer v3.3.104 (w)1999-2020 BSI
-[*] Mon Aug 12 19:59:55 2024
-[*]
-[dumpfile] "/Work/Proyects/ecb_T8_T113/femtoRV/basic/rtl/cores/div/div_TB.vcd"
-[dumpfile_mtime] "Mon Aug 12 19:52:26 2024"
-[dumpfile_size] 7493
-[savefile] "/Work/Proyects/ecb_T8_T113/femtoRV/basic/rtl/cores/div/div.gtkw"
+[*] Divisor (make sim / make ver)
+[*] Se abre con "make ver..." de la carpeta; el VCD se pasa como argumento.
 [timestart] 0
-[size] 2560 1531
-[pos] -67 -67
-*-16.888634 1196300 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
-[treeopen] div_TB.
-[sst_width] 331
-[signals_width] 200
+[size] 1400 800
+[pos] -1 -1
+[sst_width] 220
+[signals_width] 280
 [sst_expanded] 1
-[sst_vpaned_height] 457
+[sst_vpaned_height] 200
+@200
+-Testbench: entradas y salidas
+@24
+div_TB.result[31:0]
+@28
+div_TB.done
 @28
 div_TB.clk
-@22
-div_TB.op_A[15:0]
-div_TB.op_B[15:0]
 @28
 div_TB.init
+@24
+div_TB.op_A[15:0]
+@24
+div_TB.op_B[15:0]
+@28
 div_TB.reset
-div_TB.done
-@22
-div_TB.result[31:0]
-@821
-div_TB.uut.state_name[320:1]
-[pattern_trace] 1
-[pattern_trace] 0
+@200
+-Dentro de uut (señales internas)
+@24
+div_TB.uut.A_minus_B[15:0]
+@24
+div_TB.uut.A[31:0]
+@24
+div_TB.uut.B[15:0]
+@24
+div_TB.uut.count[4:0]
+@24
+div_TB.uut.state[2:0]

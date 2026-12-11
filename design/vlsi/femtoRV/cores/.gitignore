@@ -1,7 +1,0 @@
-# Archivos que generan las simulaciones de los periféricos (make los vuelve a crear)
-a.out
-*.vvp
-*.vpp
-*.vcd
-simulation/
-build/

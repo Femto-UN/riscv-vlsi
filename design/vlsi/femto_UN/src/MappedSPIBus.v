@@ -78,6 +78,16 @@ always @(negedge clk) begin
         spi_cs_ram_n   <= 1'b1;
         shift_out      <= 32'd0;
         div_cnt        <= 16'd0;
+        // Estos registros se cargan antes de usarse, así que el reset no cambia el
+        // funcionamiento; evita que arranquen en X en la simulación post-síntesis.
+        shift_in       <= 32'd0;
+        wdata_reg      <= 32'd0;
+        addr_reg       <= 24'd0;
+        is_write       <= 1'b0;
+        bit_cnt        <= 6'd0;
+        last_bit       <= 6'd0;
+        hdr_last       <= 6'd0;
+        wait_cnt       <= 8'd0;
     end else begin
         div_cnt <= (state == IDLE || tick) ? 16'd0 : div_cnt + 16'd1;
 

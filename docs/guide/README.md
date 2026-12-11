@@ -16,6 +16,8 @@ Los capítulos van en orden: cada uno usa lo que se instaló o aprendió en los 
 | 8 | [Layout del chip (GDS)](08_gds.md) | Generar el GDS con el flujo de Tiny Tapeout y simular el netlist final |
 | — | [Anexo: Fedora](anexo_fedora.md) | Instalación en Fedora |
 
+La teoría de cada capítulo está en el libro [Diseño de Sistemas Digitales](../book/README.md) de Carlos Iván Camargo Bareño.
+
 ## Antes de empezar
 
 - Los comandos se escriben en la terminal de Linux (en Windows, la terminal de Ubuntu de WSL).

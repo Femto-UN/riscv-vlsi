@@ -1,0 +1,35 @@
+[*] Máquina de estados del multiplicador (make sim_control / make ver_control)
+[*] Se abre con "make ver..." de la carpeta; el VCD se pasa como argumento.
+[timestart] 0
+[size] 1400 800
+[pos] -1 -1
+[sst_width] 220
+[signals_width] 280
+[sst_expanded] 1
+[sst_vpaned_height] 200
+@200
+-Testbench: entradas y salidas
+@28
+control_TB.sh
+@28
+control_TB.reset
+@28
+control_TB.done
+@28
+control_TB.add
+@28
+control_TB.clk
+@28
+control_TB.init
+@28
+control_TB.lsb_B
+@28
+control_TB.rst
+@28
+control_TB.z
+@200
+-Dentro de uut (señales internas)
+@24
+control_TB.uut.count[3:0]
+@24
+control_TB.uut.state[2:0]

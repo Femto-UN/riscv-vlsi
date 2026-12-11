@@ -50,7 +50,6 @@ revisar "RISC-V GCC"       opcional    riscv-none-elf-gcc riscv-none-elf-gcc --v
 revisar "Gowin (gw_sh)"    opcional    gw_sh
 revisar "Docker"           opcional    docker         docker --version
 revisar "netlistsvg"       opcional    netlistsvg
-revisar "ngspice"          opcional    ngspice        ngspice --version
 
 # Python >= 3.11 (lo pide el flujo de Tiny Tapeout)
 if command -v python3 >/dev/null && ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then

@@ -21,6 +21,10 @@ Los pasos van en orden y cada uno lleva a un capítulo de la guía.
 
 Para comprobar que todo quedó instalado: `bash docs/guide/verificar_entorno.sh`.
 
+## Material de estudio
+
+La teoría está en el libro **[Diseño de Sistemas Digitales](docs/book/README.md)** de Carlos Iván Camargo Bareño (licencia CC BY-SA), con una tabla que indica qué sección leer en cada capítulo de la guía.
+
 ## Lo que ya se logró
 
 - **El chip se fabricó:** layout, vistas 3D y métricas → [`asic/femto_UN_ttsky25b/`](asic/femto_UN_ttsky25b/)
@@ -33,6 +37,7 @@ Para comprobar que todo quedó instalado: `bash docs/guide/verificar_entorno.sh`
 | Carpeta | Qué hay |
 |---|---|
 | [`docs/guide/`](docs/guide/) | La guía paso a paso |
+| [`docs/book/`](docs/book/) | El libro Diseño de Sistemas Digitales |
 | [`design/`](design/) | El código Verilog: el diseño fabricado, la versión mejorada y los ejemplos de FPGA |
 | [`asic/`](asic/) | El chip fabricado con Tiny Tapeout |
 | [`hardware_tests/`](hardware_tests/) | Pruebas en hardware real: fotos, capturas y analizador lógico |

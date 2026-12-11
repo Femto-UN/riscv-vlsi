@@ -1,6 +1,6 @@
 # Utilidades comunes de simulación
 
-Archivos que comparten las simulaciones de `tinytapeout/`, `femtoRV/` y `femto_UN/test/`.
+Archivos que comparten las simulaciones de `vlsi/tinytapeout/`, sus periféricos (`cores/`) y la suite de `femto_UN_fabricated/verification/`.
 
 ## `tb_limite.v`: límite de tiempo
 
@@ -17,7 +17,7 @@ Módulo que se instancia en los testbenches en Verilog (RTL y post-síntesis) pa
 |---|---|
 | `MAX_CICLOS` | corte de seguridad; se fija en unas 1.2 veces lo que dura la simulación cuando funciona |
 | `MARGEN` | ciclos de más después de cumplir el objetivo |
-| `CICLOS_POR_BIT` | ciclos de reloj por bit de la UART (224 para la UART configurada a 27 MHz y 115200 baudios) |
+| `CICLOS_POR_BIT` | ciclos de reloj por bit de la UART (208 en el femto_UN) |
 | `BYTES_OBJETIVO` | bytes que debe enviar el programa (0: se usa el silencio tras `fin_estimulos`) |
 | `MOSTRAR` | 1: imprime lo recibido por la UART |
 
@@ -30,4 +30,4 @@ Los Makefiles lo incluyen para que ejecutables, VCD y resultados se generen en R
 - `/tmp/riscv-vlsi/<carpeta>` si `/tmp` está montado como tmpfs (Fedora);
 - `/dev/shm/riscv-vlsi/<carpeta>` en caso contrario (Ubuntu, WSL).
 
-Se cambia con `make sim OUT=otra/carpeta`. El contenido se borra al apagar el computador; lo que se quiera conservar se copia al repositorio. Las formas de onda se abren con `make ver`, `make ver_post` o `make ver_cocotb`, y `make clean` borra también esa carpeta.
+Se cambia con `make sim OUT=otra/carpeta`. El contenido se borra al apagar el computador; lo que se quiera conservar se copia al repositorio. Las formas de onda se abren con los objetivos `make ver...` de cada carpeta, que cargan su vista `.gtkw` con las señales ya puestas, y `make clean` borra también esa carpeta.

@@ -77,6 +77,12 @@ module peripheral_mult_TB;
    end
 	 
 
+   // Revisión automática: al leer el resultado (dirección 0x10) debe dar 5 x 15 = 75
+   always @(posedge clk)
+     if (cs && rd && addr == 5'h10)
+       if (d_out === 32'd75) $display("OK: el periférico leyó 5 x 15 = %0d", d_out);
+       else                  $display("ERROR: el periférico leyó %0d, se esperaba 5 x 15 = 75", d_out);
+
    initial begin: TEST_CASE
      $dumpfile("perip_mult_TB.vcd");
      $dumpvars(-1, peripheral_mult_TB);

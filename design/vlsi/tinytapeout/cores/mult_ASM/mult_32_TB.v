@@ -59,5 +59,12 @@ module mult_32_TB;
      $dumpvars(-1, uut);
      #((PERIOD*DUTY_CYCLE)*120) $finish;
    end
+   // Revisión automática: al terminar (done = 1) el resultado debe ser 0xF7 x 0x7F
+   always @(posedge done)
+     if (pp === 32'h7a89)
+       $display("OK: 0xF7 x 0x7F = 0x%h", pp);
+     else
+       $display("ERROR: 0xF7 x 0x7F dio 0x%h, se esperaba 0x7a89", pp);
+
 endmodule
 

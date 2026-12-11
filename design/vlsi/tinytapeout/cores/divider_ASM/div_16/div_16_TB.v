@@ -75,5 +75,12 @@ module div_16_TB;
      #((PERIOD*DUTY_CYCLE)*120) $finish;
    end
 
+   // Revisión automática: al terminar (done = 1) el resultado debe ser 0x95EC / 0xCA
+   always @(posedge done)
+     if (Result === 16'hbe)
+       $display("OK: 0x95EC / 0xCA = 0x%h", Result);
+     else
+       $display("ERROR: 0x95EC / 0xCA dio 0x%h, se esperaba 0xbe", Result);
+
 endmodule
 

@@ -1,6 +1,6 @@
 // Prueba del periférico de memoria de doble puerto (perip_dpram.v + dpram.v).
 // Escribe tres palabras por el puerto A y lee por el puerto B la última
-// escrita (el puerto B lee en la dirección contador - 1). make iversim
+// escrita (el puerto B lee en la dirección contador - 1). make sim_per
 `timescale 1ns / 1ps
 module perip_dpram_TB;
   reg         clk = 0, reset = 1, cs = 0, rd = 0, wr = 0;

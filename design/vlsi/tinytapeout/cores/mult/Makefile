@@ -3,6 +3,7 @@
 #   make sim_per   simula el multiplicador como periférico → make ver_per
 #   make clean
 include ../../../sim_common/salidas.mk
+include ../../../sim_common/vista.mk
 
 sim:
 	@mkdir -p $(OUT)
@@ -14,7 +15,7 @@ sim_per:
 	iverilog -o $(OUT)/perip_mult.vvp perip_mult_TB.v perip_mult.v mult.v
 	cd $(OUT) && vvp perip_mult.vvp
 
-ver:     ; gtkwave $(OUT)/mult_TB.vcd mult.gtkw
-ver_per: ; gtkwave $(OUT)/perip_mult_TB.vcd perip_mult.gtkw
+ver:     ; $(call GTKWAVE,$(OUT)/mult_TB.vcd,mult.gtkw)
+ver_per: ; $(call GTKWAVE,$(OUT)/perip_mult_TB.vcd,perip_mult.gtkw)
 clean:   ; rm -rf $(OUT)
 .PHONY: sim sim_per ver ver_per clean

@@ -38,7 +38,7 @@ La teoría está en el libro **[Diseño de Sistemas Digitales](docs/book/README.
 |---|---|
 | [`docs/guide/`](docs/guide/) | La guía paso a paso |
 | [`docs/book/`](docs/book/) | El libro Diseño de Sistemas Digitales |
-| [`design/`](design/) | El código Verilog: el diseño fabricado, la versión mejorada y los ejemplos de FPGA |
+| [`design/`](design/) | El código Verilog: el diseño fabricado, la versión mejorada, los periféricos y los ejemplos (FPGA y cocotb) |
 | [`asic/`](asic/) | El chip fabricado con Tiny Tapeout |
 | [`hardware_tests/`](hardware_tests/) | Pruebas en hardware real: fotos, capturas y analizador lógico |
 | [`reports/`](reports/) | Informes técnicos |

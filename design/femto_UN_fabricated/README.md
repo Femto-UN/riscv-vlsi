@@ -1,4 +1,4 @@
-![](../../workflows/gds/badge.svg) ![](../../workflows/docs/badge.svg) ![](../../workflows/test/badge.svg) ![](../../workflows/fpga/badge.svg)
+> Copia del proyecto de Tiny Tapeout del chip fabricado. Las pruebas automáticas de GitHub (GDS, documentación, test y FPGA) corren en el repositorio original: [cicamargoba/femto_UN](https://github.com/cicamargoba/femto_UN).
 
 # Tiny Tapeout Verilog Project Template
 

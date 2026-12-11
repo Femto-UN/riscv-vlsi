@@ -91,6 +91,15 @@ module peripheral_div_TB;
 	addr = 16'h6806;
 	cs=1; rd=1; wr=0;
 
+	// se pregunta por done hasta que valga 1 y luego se lee el cociente (dirección 8)
+	@(negedge clk);
+	while (d_out[0] !== 1'b1) @(negedge clk);
+	addr = 16'h6808;
+	@(negedge clk); #1;     // d_out se actualiza en el flanco de bajada
+	// Revisión automática: 10 / 4 = 2
+	if (d_out === 16'd2) $display("OK: el periférico leyó 10 / 4 = %0d", d_out);
+	else                 $display("ERROR: el periférico leyó %0d, se esperaba 10 / 4 = 2", d_out);
+
 
       end
    end

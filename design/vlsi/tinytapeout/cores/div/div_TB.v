@@ -49,5 +49,12 @@ module div_TB;
      #(PERIOD*100) $finish;
    end
 
+   // Revisión automática: al terminar (done = 1) el resultado debe ser 0xC86C / 0xCA
+   always @(posedge done)
+     if (result === 32'hfe)
+       $display("OK: 0xC86C / 0xCA = 0x%h", result);
+     else
+       $display("ERROR: 0xC86C / 0xCA dio 0x%h, se esperaba 0xfe", result);
+
 endmodule
 

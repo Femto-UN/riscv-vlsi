@@ -38,7 +38,7 @@ Los pasos se hacen en orden. Cada sección indica cómo comprobar que quedó bie
 
 Las simulaciones no necesitan Docker, Gowin ni el PDK. Para empezar basta con las secciones 1.2 a 1.6; las demás se instalan cuando se llegue a esa parte del flujo.
 
-**Versiones probadas:** todas las simulaciones del repositorio funcionan con Icarus Verilog 12 y 13 (ver [`design/RESULTADOS_SIMULACION.md`](../../design/RESULTADOS_SIMULACION.md)). Se recomienda **Ubuntu 24.04** o **Debian 12/13**: traen Python 3.11 o superior, que es lo que pide el flujo de Tiny Tapeout.
+**Versiones probadas:** todas las simulaciones del repositorio funcionan con Icarus Verilog 12 y 13 (ver [`design/RESULTADOS_SIMULACION.md`](../../design/RESULTADOS_SIMULACION.md)). Se recomienda **Ubuntu 24.04 o 26.04** o **Debian 12/13**: traen Python 3.11 o superior, que es lo que pide el flujo de Tiny Tapeout. La guía se probó en Windows 11 con WSL 3.0.5 y **Ubuntu 26.04.1 LTS** (Python 3.14).
 
 ---
 
@@ -49,23 +49,39 @@ Las simulaciones no necesitan Docker, Gowin ni el PDK. Para empezar basta con la
 WSL (Windows Subsystem for Linux) ejecuta un Ubuntu real dentro de Windows. Todo el resto de la guía se hace **dentro de esa terminal de Ubuntu**, igual que en un computador con Linux.
 
 1. Abrir **PowerShell como administrador** (clic derecho en el menú Inicio → *Terminal (Administrador)*).
-2. Instalar WSL con Ubuntu 24.04:
+2. Instalar WSL con Ubuntu (instala la última versión LTS; en diciembre de 2026 es la 26.04):
 
    ```powershell
-   wsl --install -d Ubuntu-24.04
+   wsl --install -d Ubuntu
    ```
 
+   Para una versión concreta se usa su nombre, por ejemplo `wsl --install -d Ubuntu-24.04`. `wsl --list --online` muestra las disponibles.
+
 3. Reiniciar Windows si lo pide.
-4. Abrir **Ubuntu 24.04** desde el menú Inicio. La primera vez pide un nombre de usuario y una contraseña para Linux (la contraseña se usa con `sudo`).
+4. Abrir **Ubuntu** desde el menú Inicio. La primera vez pide un nombre de usuario y una contraseña para Linux (la contraseña se usa con `sudo`).
 5. Comprobar que es WSL 2:
 
    ```powershell
+   wsl --version
    wsl -l -v
    ```
 
-   La columna `VERSION` debe decir `2`. Si dice `1`: `wsl --set-version Ubuntu-24.04 2`.
+   Resultado esperado (los números pueden ser más nuevos):
 
-> **Archivos entre Windows y Ubuntu.** Los archivos de Ubuntu se ven desde el Explorador de Windows en `\\wsl$\Ubuntu-24.04\home\<usuario>`. Se recomienda trabajar siempre dentro de `/home/<usuario>` (no en `/mnt/c/...`): ahí las simulaciones corren mucho más rápido.
+   ```text
+   Versión de WSL: 3.0.5.0
+   Versión de kernel: 6.18.58.1-1
+   Versión de WSLg: 1.0.79
+   ...
+     NAME      STATE           VERSION
+   * Ubuntu    Running         2
+   ```
+
+   La columna `VERSION` debe decir `2`. Si dice `1`: `wsl --set-version Ubuntu 2` (con el nombre que aparezca en la columna `NAME`).
+
+   ![wsl --version y wsl -l -v en PowerShell](img/cap01/01_powershell_wsl.png)
+
+> **Archivos entre Windows y Ubuntu.** Los archivos de Ubuntu se ven desde el Explorador de Windows en `\\wsl$\Ubuntu\home\<usuario>`. Se recomienda trabajar siempre dentro de `/home/<usuario>` (no en `/mnt/c/...`): ahí las simulaciones corren mucho más rápido.
 
 > **Ventanas gráficas.** En Windows 10 (21H2 o superior) y Windows 11, WSL abre programas gráficos como GTKWave sin configurar nada (WSLg). Si GTKWave no abre, actualizar WSL con `wsl --update` desde PowerShell.
 
@@ -86,11 +102,26 @@ sudo apt install -y build-essential git make curl wget xz-utils \
 | `curl`, `wget`, `xz-utils` | Descargar y descomprimir las herramientas |
 | `python3`, `python3-venv`, `python3-pip` | Entornos de Python para cocotb y Tiny Tapeout |
 
-Comprobar la versión de Python (debe ser 3.11 o superior para el flujo de Tiny Tapeout):
+Comprobar la versión de Ubuntu y de Python (debe ser 3.11 o superior para el flujo de Tiny Tapeout):
 
 ```bash
+lsb_release -a
 python3 --version
 ```
+
+Resultado esperado en Ubuntu 26.04:
+
+```text
+Distributor ID: Ubuntu
+Description:    Ubuntu 26.04.1 LTS
+Release:        26.04
+Codename:       resolute
+Python 3.14.4
+```
+
+Si `apt install` responde `is already the newest version`, el paquete ya estaba instalado y no hay que hacer nada más.
+
+![lsb_release y python3 en Ubuntu](img/cap01/02_ubuntu_paquetes.png)
 
 ---
 
@@ -131,7 +162,7 @@ El [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) es una distri
    source ~/.bashrc
    ```
 
-   Se usa `export PATH` y no `source ~/oss-cad-suite/environment`, porque `environment` cambia también el Python de la terminal y eso interfiere con el entorno de cocotb de la sección 1.5.
+   Con esto quedan disponibles las herramientas en cualquier terminal, sin cambiar el Python del sistema. El entorno completo del OSS CAD Suite (`source ~/oss-cad-suite/environment`), que también cambia el Python, solo hace falta para cocotb (sección 1.5).
 
 3. Comprobar:
 
@@ -144,9 +175,35 @@ El [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) es una distri
 
    Cada comando debe mostrar una versión. `which iverilog` debe responder `/home/<usuario>/oss-cad-suite/bin/iverilog`.
 
+> **Si ya había un OSS CAD Suite instalado**, no hace falta descargarlo otra vez: basta con que `which iverilog` apunte a `~/oss-cad-suite/bin`. El repositorio también se probó con una versión más nueva (Icarus Verilog 14.0 devel, Yosys 0.71, GTKWave 4.0 prealpha) en Windows 11 + WSL, con el mismo resultado que con Icarus 12 y 13.
+
 > **Si había un Icarus instalado con `apt`**, el del OSS CAD Suite tiene prioridad porque va primero en el `PATH`. Lo compilado con una versión de Icarus no lo ejecuta otra; al cambiar de versión se borra lo anterior con `make clean` en la carpeta de cada simulación.
 
 **Para actualizar** el OSS CAD Suite más adelante: borrar `~/oss-cad-suite` y repetir el paso 1.
+
+### Primera prueba: simular el procesador
+
+Con el OSS CAD Suite listo ya se puede correr la simulación del femto_UN (el procesador RISC-V del chip) y ver sus señales:
+
+```bash
+cd ~/riscv-vlsi/design/vlsi/tinytapeout
+make sim
+make ver
+```
+
+`make sim` compila el procesador con Icarus Verilog, ejecuta el programa de la memoria flash y muestra lo que el procesador escribe por la UART. Termina con una línea como esta:
+
+```text
+[tb_limite] OK: 24 caracteres, terminó en 102190 ciclos
+```
+
+![Final de make sim](img/cap01/05_make_sim.png)
+
+`make ver` abre GTKWave con las señales ya organizadas por grupos: reloj y reset, procesador, bus SPI, controlador `MappedSPIBus`, memorias, la frase guardada en la RAM y la UART. El capítulo 2 explica cómo leerlas.
+
+![GTKWave abierto con make ver](img/cap01/06_gtkwave.png)
+
+Los mensajes `VCD warning: array word ... will conflict with an escaped identifier` y `WARNING: Glycin running without sandbox` son normales y no afectan el resultado.
 
 ---
 
@@ -154,32 +211,47 @@ El [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) es una distri
 
 [cocotb](https://www.cocotb.org/) permite escribir los testbenches en Python: Python genera los estímulos (reloj, reset, datos por la UART, modelos de las memorias SPI) y revisa los resultados con `assert`, mientras Icarus simula el Verilog. En este repositorio lo usan `design/vlsi/tinytapeout` (`make cocotb`), `design/femto_UN_fabricated/verification` y `design/femto_UN_fabricated/test`.
 
-1. Crear un entorno virtual de Python solo para cocotb, con el Python del sistema:
+**El OSS CAD Suite ya trae cocotb**, con su propio Python. No hay que instalar nada más; solo activar su entorno antes de correr una simulación con cocotb.
+
+1. Crear un atajo para activar el entorno del OSS CAD Suite:
 
    ```bash
-   /usr/bin/python3 -m venv ~/venvs/cocotb
-   source ~/venvs/cocotb/bin/activate
-   pip install --upgrade pip
-   pip install cocotb pytest
-   ```
-
-2. Crear un atajo para activarlo:
-
-   ```bash
-   echo "alias cocotb='source ~/venvs/cocotb/bin/activate'" >> ~/.bashrc
+   echo "alias cocotb='source ~/oss-cad-suite/environment'" >> ~/.bashrc
    source ~/.bashrc
    ```
 
-   Desde ahora, en cada terminal nueva se escribe `cocotb` antes de correr una simulación con cocotb. El inicio de la línea de comandos muestra `(cocotb)` mientras el entorno está activo; `deactivate` lo cierra.
+   Desde ahora, en cada terminal nueva se escribe `cocotb` antes de correr una simulación con cocotb. El inicio de la línea de comandos muestra `⦗OSS CAD Suite⦘` mientras el entorno está activo. Para salir de él, se cierra la terminal.
 
-3. Comprobar:
+2. Comprobar:
 
    ```bash
    cocotb
+   which python3 cocotb-config
    cocotb-config --version
    ```
 
-> **Alternativa:** el OSS CAD Suite también trae cocotb en su Python interno y se activa con `source ~/oss-cad-suite/environment`. La guía usa un entorno aparte para no mezclar ese Python con el del sistema y poder elegir la versión de cocotb.
+   Resultado esperado (la versión cambia según la fecha del OSS CAD Suite):
+
+   ```text
+   /home/<usuario>/oss-cad-suite/py3bin/python3
+   /home/<usuario>/oss-cad-suite/bin/cocotb-config
+   2.1.0.dev0+41564633
+   ```
+
+   ![cocotb del OSS CAD Suite](img/cap01/07_cocotb_version.png)
+
+3. Correr las pruebas automáticas del procesador:
+
+   ```bash
+   cd ~/riscv-vlsi/design/vlsi/tinytapeout
+   make cocotb
+   ```
+
+   Son 10 pruebas (instrucciones, saltos, memorias, UART, interrupciones y el programa de la FPGA) y tardan cerca de un minuto y medio. Al final aparece la tabla de resultados con `TESTS=10 PASS=10 FAIL=0 SKIP=0`. El capítulo 4 explica cómo funcionan.
+
+   ![Resultado de make cocotb](img/cap01/08_make_cocotb.png)
+
+> **¿Por qué no un entorno virtual (`venv`) con el Python del sistema?** Los programas de `~/oss-cad-suite/bin` son scripts que fijan `PYTHONHOME` y las bibliotecas del OSS CAD Suite antes de arrancar. Si cocotb se instala con `pip` en un `venv` del sistema, `vvp` mezcla los dos Python y la simulación se detiene con `Failed to import encodings module`. El `venv` solo sirve cuando Icarus Verilog **no** viene del OSS CAD Suite (instalado con `apt` o compilado desde el código fuente); en ese caso: `python3 -m venv ~/venvs/cocotb`, `source ~/venvs/cocotb/bin/activate` y `pip install cocotb pytest`.
 
 ---
 
@@ -215,28 +287,41 @@ El femto_UN ejecuta programas RV32I que se compilan en el computador y se cargan
    riscv-none-elf-gcc --version | head -n 1
    ```
 
-**Prefijo del compilador.** Los Makefiles de firmware del repositorio esperan nombres como `riscv32-unknown-elf-gcc` o `riscv64-unknown-elf-gcc`. Con xPack se indica el prefijo al llamar a `make`:
+   Resultado esperado (la versión puede ser más nueva):
+
+   ```text
+   riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 15.2.0
+   ```
+
+   ![Versión del compilador RISC-V](img/cap01/09_riscv_gcc.png)
+
+**Compilar el programa de ejemplo.** El programa que ejecuta `make sim` está en `design/vlsi/tinytapeout/firmware/asm/test_ram_load.S`: guarda la frase `Hello World` en la RAM SPI y la envía por la UART. Los Makefiles de firmware esperan compiladores con nombres como `riscv32-unknown-elf-gcc`; con xPack se indica el prefijo al llamar a `make`:
 
 ```bash
-cd ~/riscv-vlsi/design/vlsi/tinytapeout/firmware/firmware_words_src && make
-cd ../asm && make CROSS=riscv-none-elf
+cd ~/riscv-vlsi/design/vlsi/tinytapeout/firmware/asm
+make CROSS=riscv-none-elf
+git -C ~/riscv-vlsi status --short
 ```
+
+`make` ensambla el programa, genera la imagen de la flash (`firmware_flash.hex`) y la copia a `design/vlsi/tinytapeout/`, donde la leen las simulaciones. Como el programa no cambió, `git status` no debe mostrar nada: los archivos intermedios (`.o`, `.elf`, `.lst`, `.bin`...) no se guardan en el repositorio. Si se modifica el `.S`, la siguiente `make sim` ya ejecuta el programa nuevo.
+
+![Compilación del firmware](img/cap01/10_firmware.png)
 
 En `design/femto_UN_fabricated/verification/firmware` el prefijo lleva el guion final: `make CROSS=riscv-none-elf-`.
 
-> El firmware que usan las simulaciones ya viene compilado en el repositorio (`firmware_flash.hex`); compilarlo solo hace falta para cambiar el programa.
+> El firmware que usan las simulaciones ya viene compilado en el repositorio; compilarlo solo hace falta para cambiar el programa. `firmware_words_src/firmware_words` es una herramienta ya compilada que usa el Makefile; no hace falta compilarla.
 
 ---
 
 ## 1.7 Herramientas adicionales
 
-Estas herramientas solo se necesitan para partes específicas del flujo.
+Estas herramientas son **opcionales**: no hacen falta para simular, compilar firmware ni cargar el LED blink. Se instalan solo al llegar a la parte del flujo que las usa (se probaron en Fedora, ver el [anexo](anexo_fedora.md)).
 
 ### Gowin EDA (implementación en la Tang Primer 20K)
 
 El ejemplo `design/fpga_tang20k/led_blink` se implementa solo con el OSS CAD Suite. El femto_UN completo en la FPGA (`design/vlsi/femto_UN/fpga`, `make bitstream`) usa `gw_sh`, la herramienta de línea de comandos de Gowin EDA, que hay que instalar aparte.
 
-1. Descargar **Gowin EDA Education** para Linux desde el sitio de Gowin (`gowinsemi.com`, sección de descargas de Gowin EDA). La edición Education no necesita licencia.
+1. Descargar **Gowin EDA Education** para Linux desde [gowinsemi.com](https://www.gowinsemi.com/en/support/download_eda/), pestaña *Software for Linux*. Hay que crear una cuenta gratuita e iniciar sesión; la edición Education no necesita licencia.
 2. Descomprimir en la carpeta personal (el nombre del archivo cambia con la versión):
 
    ```bash
@@ -357,6 +442,10 @@ WSL no ve los USB del computador por defecto; se usa **usbipd-win**.
 
    Dejar esa ventana abierta: mientras lo esté, la placa pasa sola a WSL cada vez que se conecta.
 
+   Resultado esperado: `usbipd list` muestra la placa como *USB Serial Converter A, USB Serial Converter B* (`0403:6010`) en estado `Shared`, y el `attach` termina con `Device ... is now attached`:
+
+   ![usbipd list y attach en PowerShell](img/cap01/11_usbipd.png)
+
 Si `--hardware-id` no funciona en la versión de usbipd instalada, se usa el `BUSID` de la placa: `usbipd list` muestra los dispositivos (el que aparece al conectar la placa es la Tang, que se ve como *USB Serial Converter A/B*), y luego `usbipd bind --busid <BUSID>` y `usbipd attach --wsl --busid <BUSID> --auto-attach`. El `BUSID` cambia si se usa otro puerto USB.
 
 Mientras la placa está conectada a WSL, Windows no la puede usar. Para devolverla: `usbipd detach --hardware-id 0403:6010`. El mismo procedimiento sirve para el adaptador USB-UART (FTDI) y el ESP32-C6, cada uno con su propio identificador.
@@ -382,7 +471,15 @@ make detect   # debe mostrar GW2A(R)-18(C)
 make prog     # sintetiza, enruta, genera build/blink.fs y lo carga en la FPGA
 ```
 
-Los 6 LEDs del Dock deben empezar a parpadear, cada uno a la mitad de la velocidad del anterior. La carga en SRAM se borra al apagar la placa; `make flash` la deja permanente. El [README del ejemplo](../../design/fpga_tang20k/led_blink/README.md) explica el diseño y cómo usar la carpeta como plantilla.
+Al final, openFPGALoader muestra `Load SRAM: [====] 100.00%` y `DONE`. Los avisos `UserWarning: Numpy is not available, performance will be degraded` (también `Msgspec` y `fastcrc`) salen de `gowin_pack` y no afectan el bitstream.
+
+![make prog: carga del LED blink](img/cap01/12_led_blink.png)
+
+Los 6 LEDs del Dock deben empezar a parpadear, cada uno a la mitad de la velocidad del anterior.
+
+![LEDs del Dock parpadeando con el LED blink](img/cap01/13_placa.jpg)
+
+La carga en SRAM se borra al apagar la placa; `make flash` la deja permanente. El [README del ejemplo](../../design/fpga_tang20k/led_blink/README.md) explica el diseño y cómo usar la carpeta como plantilla.
 
 ---
 
@@ -397,6 +494,10 @@ bash docs/guide/verificar_entorno.sh
 
 Al final muestra un resumen: `OK` para lo que funciona, `FALTA` para lo que no está instalado y `ERROR` para lo que está pero falla. Las herramientas marcadas como opcionales solo hacen falta para la parte del flujo que las usa.
 
+Tarda cerca de dos minutos. Resultado en Windows 11 + WSL (Ubuntu 26.04) con las secciones 1.2 a 1.6 y 1.9 instaladas; Gowin, Docker y netlistsvg aparecen como `FALTA (opcional)` porque todavía no se necesitan:
+
+![Resultado de verificar_entorno.sh](img/cap01/14_verificar_entorno.png)
+
 ---
 
 ## 1.11 Problemas frecuentes
@@ -405,7 +506,8 @@ Al final muestra un resumen: `OK` para lo que funciona, `FALTA` para lo que no e
 |---|---|
 | `iverilog: command not found` | El `PATH` no incluye el OSS CAD Suite. Revisar la línea de la sección 1.4 en `~/.bashrc` y abrir una terminal nueva. |
 | `VVP input file 12.0 can not be run with run time version 13.0` | Quedó un archivo compilado con otra versión de Icarus. Ejecutar `make clean` en esa carpeta y volver a simular. |
-| `cocotb-config: command not found` o `No module named cocotb` | El entorno de cocotb no está activo. Escribir `cocotb` (o `source ~/venvs/cocotb/bin/activate`). |
+| `cocotb-config: command not found` o `No module named cocotb` | El entorno de cocotb no está activo. Escribir `cocotb` (o `source ~/oss-cad-suite/environment`). |
+| `Failed to import encodings module` al correr `make cocotb` | cocotb se instaló en un `venv` con el Python del sistema y choca con el `vvp` del OSS CAD Suite. Cerrar el `venv` (`deactivate`) y usar el cocotb del OSS CAD Suite (sección 1.5). |
 | GTKWave no abre en WSL | Actualizar WSL: `wsl --update` en PowerShell y luego `wsl --shutdown`. Requiere Windows 10 21H2 o Windows 11. |
 | `riscv32-unknown-elf-gcc: command not found` al compilar firmware | Falta indicar el prefijo de xPack: `make CROSS=riscv-none-elf`. |
 | `gw_sh` falla al cargar Qt o `libfreetype` | Gowin trae bibliotecas propias que chocan con las del sistema. Probar `QT_QPA_PLATFORM=minimal` y `LD_LIBRARY_PATH=$HOME/gowin/IDE/lib`. Más detalle en el [anexo de Fedora](anexo_fedora.md). |

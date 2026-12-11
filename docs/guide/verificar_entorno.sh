@@ -27,7 +27,7 @@ revisar() {
         return
     fi
     [ $# -eq 0 ] && set -- echo "$(command -v "$prog")"
-    if salida=$("$@" 2>&1 | grep -v '^\s*$' | head -n 1) && [ -n "$salida" ]; then
+    if salida=$("$@" 2>&1 | grep -v -e '^\s*$' -e 'WARNING' | head -n 1) && [ -n "$salida" ]; then
         printf '  %-22s %s  %s\n' "$nombre" "$(verde OK)" "$salida"; OK=$((OK+1))
     else
         printf '  %-22s %s  %s\n' "$nombre" "$(rojo ERROR)" "$salida"; ERROR=$((ERROR+1))
@@ -65,12 +65,20 @@ esac
 
 echo
 echo "== cocotb =="
-if [ -f "$VENV/bin/activate" ]; then
+# cocotb: el del OSS CAD Suite; si Icarus no viene del OSS CAD, un venv en $VENV
+OSS_ENV="$(dirname "$(dirname "$(command -v iverilog 2>/dev/null || echo /x/x)")")/environment"
+if [ -f "$OSS_ENV" ] && [ -x "$(dirname "$OSS_ENV")/bin/cocotb-config" ]; then
+    # shellcheck disable=SC1090
+    source "$OSS_ENV" >/dev/null 2>&1
+    revisar "cocotb (OSS CAD)" obligatoria cocotb-config cocotb-config --version
+elif [ -f "$VENV/bin/activate" ]; then
     # shellcheck disable=SC1091
     source "$VENV/bin/activate"
+    revisar "cocotb (venv)" obligatoria cocotb-config cocotb-config --version
+elif command -v cocotb-config >/dev/null; then
     revisar "cocotb" obligatoria cocotb-config cocotb-config --version
 else
-    printf '  %-22s %s  (no existe %s)\n' "cocotb" "$(rojo FALTA)" "$VENV"; FALTA=$((FALTA+1))
+    printf '  %-22s %s  (ni en el OSS CAD Suite ni en %s)\n' "cocotb" "$(rojo FALTA)" "$VENV"; FALTA=$((FALTA+1))
 fi
 
 if [ "$1" != "--rapido" ] && command -v iverilog >/dev/null; then
@@ -78,19 +86,17 @@ if [ "$1" != "--rapido" ] && command -v iverilog >/dev/null; then
     echo "== Simulaciones de prueba (design/vlsi/tinytapeout) =="
     SAL=$(mktemp -d)
 
-    printf '  %-22s ' "make sim"
-    if make -s -C "$TT" sim OUT="$SAL/sim" >"$SAL/sim.log" 2>&1 && grep -aq '\] OK' "$SAL/sim.log"; then
-        echo "$(verde OK)  $(grep -a '\] OK' "$SAL/sim.log" | sed 's/.*OK: //')"; OK=$((OK+1))
+    if make -s -C "$TT" sim OUT="$SAL/sim" >"$SAL/sim.log" 2>&1 </dev/null && grep -aq '\] OK' "$SAL/sim.log"; then
+        printf '  %-22s %s  %s\n' "make sim" "$(verde OK)" "$(grep -a '\] OK' "$SAL/sim.log" | sed 's/.*OK: //')"; OK=$((OK+1))
     else
-        echo "$(rojo ERROR)  (ver $SAL/sim.log)"; ERROR=$((ERROR+1))
+        printf '  %-22s %s  (ver %s)\n' "make sim" "$(rojo ERROR)" "$SAL/sim.log"; ERROR=$((ERROR+1))
     fi
 
     if command -v cocotb-config >/dev/null; then
-        printf '  %-22s ' "make cocotb"
-        if make -s -C "$TT" cocotb OUT="$SAL/cocotb" >"$SAL/cocotb.log" 2>&1 && grep -aq 'FAIL=0' "$SAL/cocotb.log"; then
-            echo "$(verde OK)  $(grep -ao 'TESTS=[0-9]* PASS=[0-9]* FAIL=[0-9]*' "$SAL/cocotb.log" | tail -n 1)"; OK=$((OK+1))
+        if make -s -C "$TT" cocotb OUT="$SAL/cocotb" >"$SAL/cocotb.log" 2>&1 </dev/null && grep -aq 'FAIL=0' "$SAL/cocotb.log"; then
+            printf '  %-22s %s  %s\n' "make cocotb" "$(verde OK)" "$(grep -ao 'TESTS=[0-9]* PASS=[0-9]* FAIL=[0-9]*' "$SAL/cocotb.log" | tail -n 1)"; OK=$((OK+1))
         else
-            echo "$(rojo ERROR)  (ver $SAL/cocotb.log)"; ERROR=$((ERROR+1))
+            printf '  %-22s %s  (ver %s)\n' "make cocotb" "$(rojo ERROR)" "$SAL/cocotb.log"; ERROR=$((ERROR+1))
         fi
     fi
 fi

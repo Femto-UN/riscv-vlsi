@@ -69,6 +69,10 @@ make ver DESDE=0 HASTA=12us MARCA=10520ns
 
 Los tiempos llevan su unidad pegada al número (`ns`, `us`, `ms`). El script [`sim_common/vista.py`](../../design/vlsi/sim_common/vista.py) copia la vista con ese zoom y ese marcador, y GTKWave abre la copia. El zoom se calcula para una ventana de tamaño normal: en una pantalla más angosta se ve un poco menos del intervalo, y con **＋** / **−** se ajusta. Los recorridos de este capítulo se abren así.
 
+Así abre `make ver DESDE=318us HASTA=400us MARCA=321620ns` en GTKWave 4.0 (Windows + WSL): la regla empieza en 318 µs y el marcador (*Marker* = 321 620 000 ps) queda donde empieza la primera letra por la UART:
+
+![make ver con intervalo y marcador](img/cap03/06_ver_intervalo.png)
+
 **Medir un tiempo.** Se selecciona la señal con un clic en su nombre, se pone el marcador cerca de un flanco y se usa **›** para que salte exactamente al flanco: *Marker* muestra el tiempo. Se anota, se salta al flanco siguiente y se restan los dos tiempos.
 
 ---

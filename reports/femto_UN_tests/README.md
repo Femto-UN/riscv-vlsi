@@ -8,8 +8,8 @@ Informe técnico de las pruebas del procesador femto_UN fabricado en Tiny Tapeou
 
 1. Introducción
 2. El diseño fabricado: arquitectura RTL, layout 2D y 3D y resultados de implementación
-3. Montaje físico: equipos, conexiones y condiciones
-4. ESP32-C6 como memoria flash y primer arranque: comportamiento del bus SPI del chip y Hello World por UART
+3. Montaje físico con la placa femto_UN tester: equipos, conexiones y condiciones
+4. Primer arranque desde la memoria flash: comportamiento del bus SPI del chip y Hello World por UART
 5. Prueba de la memoria RAM SPI: WREN provocado, lectura, escritura y persistencia, y conversión de texto a mayúsculas
 6. Conclusiones y cambios propuestos para una segunda versión
 

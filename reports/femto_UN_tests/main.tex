@@ -40,7 +40,8 @@
 \graphicspath{{img/}}
 \newcommand{\um}{\ensuremath{\mu}m}
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\repo}{https://github.com/SebastianRodriguez05/risc-v-manizales/tree/main}
+\newcommand{\repo}{https://github.com/Femto-UN/riscv-vlsi/tree/main}
+\newcommand{\tester}{https://github.com/dmejiaho/femto_UN_versiones/tree/main/placa_tester}
 
 \lstset{basicstyle=\ttfamily\small\color{black}, columns=fullflexible, keepspaces=true,
         breaklines=true, tabsize=4, showstringspaces=false,
@@ -52,9 +53,9 @@
 \emergencystretch=2.5em
 
 \title{\textbf{Pruebas del procesador femto\_UN}\\[6pt]
-\Large Diseño fabricado en Tiny Tapeout, arranque con memoria flash emulada\\ y prueba de la memoria RAM SPI}
+\Large Diseño fabricado en Tiny Tapeout, arranque desde la memoria flash\\ y prueba de la memoria RAM SPI}
 \author{Femto-UN\\ Universidad Nacional}
-\date{Noviembre de 2026}
+\date{Diciembre de 2026}
 
 \begin{document}
 \maketitle
@@ -69,7 +70,7 @@ El femto\_UN es un procesador RISC-V de 32 bits basado en el núcleo femtoRV32 Q
 
 El femto\_UN no tiene memoria interna: lee su programa desde una memoria flash externa por un bus SPI, usa una memoria RAM externa por un segundo bus SPI y se comunica con el exterior por una UART. Para verlo funcionar hay que resolver tres cosas fuera del chip: de dónde lee el programa, cómo se conecta todo lo que lo rodea y cómo se comprueba que lo que hace coincide con lo que se diseñó.
 
-Este documento reúne las pruebas realizadas al procesador: primero presenta el diseño que se envió a fabricar, luego el montaje físico, el primer arranque con una memoria flash emulada y, por último, la prueba de la memoria RAM.
+Este documento reúne las pruebas realizadas al procesador: primero presenta el diseño que se envió a fabricar, luego el montaje físico con la placa de pruebas femto\_UN tester, el primer arranque desde la memoria flash y, por último, la prueba de la memoria RAM.
 
 \section{Objetivo}
 
@@ -77,7 +78,7 @@ Poner en marcha el procesador femto\_UN en hardware real y dejar documentado el 
 
 \begin{itemize}
   \item Documentar el diseño fabricado a partir de su layout final: vistas 2D y 3D y resultados de implementación.
-  \item Lograr que el femto\_UN arranque desde una memoria de programa y envíe un mensaje por la UART, usando un ESP32-C6 como memoria flash SPI emulada.
+  \item Lograr que el femto\_UN arranque desde la memoria flash SPI de la placa de pruebas femto\_UN tester y envíe un mensaje por la UART.
   \item Comprobar el bus de la memoria RAM del chip, leyendo, escribiendo y conservando datos en una memoria F-RAM FM25V02.
 \end{itemize}
 
@@ -85,7 +86,7 @@ Poner en marcha el procesador femto\_UN en hardware real y dejar documentado el 
 
 \begin{itemize}
   \item El layout fabricado ocupa 4$\times$2 tiles (682,64 $\times$ 225,76\,\um) en SkyWater 130\,nm, dentro del shuttle TTSKY25b, y pasó todas las verificaciones previas al envío.
-  \item El femto\_UN arrancó en hardware y envió \code{Hello World from femto UN} por la UART, con el ESP32-C6 como memoria de programa y un reloj de 100\,kHz.
+  \item El femto\_UN arrancó en hardware y envió \code{Hello World from femto UN} por la UART, con la flash de la placa femto\_UN tester como memoria de programa y un reloj de 100\,kHz.
   \item El femto\_UN leyó, escribió y conservó datos en la RAM, y ejecutó un programa que guarda texto en ella y lo devuelve en mayúsculas. Como el controlador del chip no envía el comando de habilitación de escritura, ese comando se genera desde el programa.
   \item En ese proceso se identificó cómo se comporta el bus SPI del chip fabricado y qué condiciones debe cumplir la memoria para que el procesador arranque: responder solo al comando de lectura y dejar la línea MISO en alto cuando está en reposo.
 \end{itemize}
@@ -103,12 +104,13 @@ La Tabla~\ref{tab:herramientas} resume lo usado a lo largo de las pruebas. Todo 
 \textbf{Herramienta o equipo} & \textbf{Uso} \\
 \midrule
 Placa de demostración de Tiny Tapeout & Soporte del chip femto\_UN, reloj y reset \\
-ESP32-C6-WROOM-1 & Memoria flash SPI emulada \\
+Placa femto\_UN tester v1.0 & Flash, RAM, conector de la UART y puntos de prueba de los dos buses SPI \\
+ZD25WQ16B (flash SPI de 16\,Mbit) & Memoria de programa \\
 FM25V02 (F-RAM de 32\,KB) & Memoria RAM SPI \\
+Programador CH341A y \code{flashrom} & Grabación de la memoria flash \\
 Adaptador USB-UART FTDI & Lectura de la UART del chip \\
 Analizador lógico y PulseView & Captura de las señales SPI y UART \\
 \code{riscv-none-elf-gcc} & Compilación del firmware del procesador \\
-\code{arduino-cli} & Carga del emulador en el ESP32-C6 \\
 \code{mpremote} y \code{minicom} & Consola de la placa de demostración y terminal de la UART \\
 Visor 3D de Tiny Tapeout y KLayout & Vistas del layout fabricado \\
 \bottomrule
@@ -117,11 +119,11 @@ Visor 3D de Tiny Tapeout y KLayout & Vistas del layout fabricado \\
 
 \section{Organización del documento}
 
-El Capítulo~\ref{cap:fabricado} presenta el diseño enviado a fabricación: su layout en 2D y 3D y los resultados de implementación. El Capítulo~\ref{cap:montaje} describe el montaje físico con el que se hicieron todas las pruebas. El Capítulo~\ref{cap:flash} explica el uso del ESP32-C6 como memoria flash del femto\_UN y la prueba con la que el chip arrancó y envió su primer mensaje, incluido el análisis del bus SPI del chip. El Capítulo~\ref{cap:ram} presenta la prueba de la memoria RAM: cómo se resolvió desde el programa la falta del comando de habilitación de escritura, la prueba de lectura, escritura y persistencia, y el programa que convierte texto a mayúsculas. El Capítulo~\ref{cap:conclusiones} recoge las conclusiones y los cambios propuestos para una segunda versión del procesador.
+El Capítulo~\ref{cap:fabricado} presenta el diseño enviado a fabricación: su layout en 2D y 3D y los resultados de implementación. El Capítulo~\ref{cap:montaje} describe el montaje físico con la placa femto\_UN tester, con el que se hicieron todas las pruebas. El Capítulo~\ref{cap:flash} presenta la prueba con la que el chip arrancó desde la memoria flash y envió su primer mensaje, incluido el análisis del bus SPI del chip. El Capítulo~\ref{cap:ram} presenta la prueba de la memoria RAM: cómo se resolvió desde el programa la falta del comando de habilitación de escritura, la prueba de lectura, escritura y persistencia, y el programa que convierte texto a mayúsculas. El Capítulo~\ref{cap:conclusiones} recoge las conclusiones y los cambios propuestos para una segunda versión del procesador.
 
 \section{Repositorios}
 
-El material de las pruebas está en el repositorio \href{https://github.com/SebastianRodriguez05/risc-v-manizales}{risc-v-manizales}, donde cada prueba tiene su propia carpeta con un archivo \code{README.md}. El diseño fabricado y su copia de referencia están en el repositorio de la organización, \href{https://github.com/Femto-UN/riscv-vlsi}{Femto-UN/riscv-vlsi}. La Tabla~\ref{tab:repos} indica dónde está el material de cada capítulo.
+El material de las pruebas y el diseño fabricado están en el repositorio de la organización, \href{https://github.com/Femto-UN/riscv-vlsi}{Femto-UN/riscv-vlsi}. La placa de pruebas femto\_UN tester (esquemático, PCB y archivos de KiCad) está en el repositorio \href{\tester}{femto\_UN\_versiones}. La Tabla~\ref{tab:repos} indica dónde está el material de cada capítulo.
 
 \begin{table}[htbp]
 \centering
@@ -132,9 +134,10 @@ El material de las pruebas está en el repositorio \href{https://github.com/Seba
 \textbf{Capítulo} & \textbf{Ubicación} & \textbf{Contenido} \\
 \midrule
 \ref{cap:fabricado} & \href{https://github.com/TinyTapeout/tinytapeout-sky-25b/tree/main/projects/tt_um_femto}{tinytapeout-sky-25b/projects/tt\_um\_femto} & Layout oficial y métricas \\
-\ref{cap:fabricado} & \href{https://github.com/Femto-UN/riscv-vlsi}{Femto-UN/riscv-vlsi} & Diseño fabricado y reportes de Tiny Tapeout \\
-\ref{cap:flash} & \href{\repo/firmware/esp32_flash_emu}{firmware/esp32\_flash\_emu} & Emulador de flash en el ESP32-C6 \\
-\ref{cap:flash} & \href{\repo/asic/hello_world_uart}{asic/hello\_world\_uart} & Primer arranque del femto\_UN \\
+\ref{cap:fabricado} & \href{\repo/asic/femto_UN_ttsky25b}{asic/femto\_UN\_ttsky25b} & Vistas del layout, métricas y DRC/LVS \\
+\ref{cap:fabricado} & \href{\repo/design/femto_UN_fabricated}{design/femto\_UN\_fabricated} & Diseño fabricado y reportes de Tiny Tapeout \\
+\ref{cap:montaje} & \href{\tester}{femto\_UN\_versiones/placa\_tester} & Placa de pruebas femto\_UN tester v1.0 \\
+\ref{cap:flash}, \ref{cap:ram} & \href{\repo/hardware_tests/chip_femto_UN}{hardware\_tests/chip\_femto\_UN} & Fotos, capturas y sesiones de PulseView \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -314,7 +317,8 @@ Antes del envío, el precheck de Tiny Tapeout aprobó todas sus verificaciones: 
 \begin{itemize}
   \item Con la restricción de 25\,ns, el diseño cumple tiempos en las esquinas típica y rápida, pero no en la lenta (ss, 100\,°C): en el peor caso requeriría un periodo cercano a 30\,ns (unos 33\,MHz). Las pruebas de este documento se hicieron a 100\,kHz, muy por debajo de ese límite.
   \item LibreLane reporta 20 redes con violaciones de antena después de insertar los diodos; el precheck de Tiny Tapeout no las marcó como bloqueantes.
-  \item La carpeta \code{tinytapeout\_femto\_UN/} del repositorio de la organización corresponde al commit \code{b28ff83}, posterior a la fabricación. Respecto al commit fabricado (\code{baab83f}) solo difiere el archivo \code{src/MappedSPIFlash.v}. El análisis de los capítulos siguientes se basa en el Verilog del commit fabricado.
+  \item La carpeta \code{design/femto\_UN\_fabricated/} del repositorio de la organización corresponde al commit \code{b28ff83}, posterior a la fabricación. Respecto al commit fabricado (\code{baab83f}) solo difiere el archivo \code{src/MappedSPIFlash.v}. El análisis de los capítulos siguientes se basa en el Verilog del commit fabricado.
+  \item Para que el diseño compile con Icarus Verilog~13, en la copia del repositorio se movieron al inicio de cada módulo las declaraciones de señales que \code{femto.v} y \code{femtorv32\_quark.v} usaban antes de declarar. El circuito no cambia: Yosys produce el mismo netlist RTL y las simulaciones terminan en el mismo número de ciclos con Icarus Verilog~12 y~13.
 \end{itemize}
 
 % ======================================================================
@@ -323,50 +327,58 @@ Antes del envío, el precheck de Tiny Tapeout aprobó todas sus verificaciones: 
 
 \section{Equipos}
 
-Todas las pruebas se hicieron con el mismo montaje, mostrado en las Figuras~\ref{fig:montaje_general} y~\ref{fig:montaje_detalle}. Participan cinco elementos conectados al mismo computador o alimentados desde él: la placa de demostración con el chip, el ESP32-C6 que hace de memoria flash, la memoria FM25V02, el adaptador USB-UART por el que se lee el chip y el analizador lógico que captura las señales.
+Todas las pruebas se hicieron con el mismo montaje, mostrado en la Figura~\ref{fig:montaje}. Participan cuatro elementos conectados al mismo computador:
+
+\begin{itemize}
+  \item La \textbf{placa de demostración de Tiny Tapeout}, con el chip femto\_UN sobre la placa adaptadora QFN.
+  \item La \textbf{placa de pruebas femto\_UN tester v1.0}, conectada debajo de la placa de demostración por sus tres conectores PMOD. Lleva la memoria flash con el programa, la memoria RAM FM25V02, el conector de la UART y puntos de prueba en las señales de los dos buses SPI.
+  \item El \textbf{adaptador USB-UART FTDI}, conectado al conector J\_UART de la placa tester.
+  \item El \textbf{analizador lógico}, conectado a los puntos de prueba de la placa tester.
+\end{itemize}
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{montaje_general.jpg}
-\caption{Montaje completo de las pruebas: (1) placa de demostración de Tiny Tapeout; (2) chip femto\_UN sobre la placa adaptadora QFN para sky130; (3) adaptador USB-UART FTDI; (4) ESP32-C6, memoria flash emulada; (5) memoria FM25V02 en su adaptador SOIC; (6) analizador lógico.}
-\label{fig:montaje_general}
+\includegraphics[width=0.85\textwidth]{montaje_placa_tester.jpg}
+\caption{Montaje de las pruebas: placa de demostración de Tiny Tapeout con el chip femto\_UN (izquierda) y placa femto\_UN tester conectada a sus conectores PMOD (derecha). El LED verde indica que llega la alimentación y el rojo es el LED del femto\_UN (\code{uo[6]}).}
+\label{fig:montaje}
 \end{figure}
 
+La placa tester se diseñó en KiCad para este chip y sigue su arquitectura de dos buses SPI, uno para la flash y otro para la RAM (Figura~\ref{fig:tester}). Tiene resistencias de 33\,$\Omega$ en serie en las ocho líneas SPI, para amortiguar los rebotes en los flancos, y resistencias de \emph{pull-up} de 10\,k$\Omega$ en las dos líneas de selección, para que las memorias queden deseleccionadas mientras el chip no maneja sus pines. El conector J\_PROG da acceso directo al bus de la flash.
+
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.92\textwidth]{montaje_detalle.jpg}
-\caption{Detalle del montaje con la misma numeración de la Figura~\ref{fig:montaje_general}. Los cables salen de los conectores PMOD de entrada, salida y bidireccionales de la placa de demostración.}
-\label{fig:montaje_detalle}
+\includegraphics[width=0.5\textwidth]{placa_tester.png}
+\caption{Placa de pruebas femto\_UN tester v1.0: flash (U1) y RAM (U2) en el centro, conectores PMOD arriba, conector de la UART abajo a la izquierda y puntos de prueba TP3 a TP10 de los dos buses SPI.}
+\label{fig:tester}
 \end{figure}
 
 \section{Conexiones}
 
-La Tabla~\ref{tab:conexiones} reúne las conexiones de las tres interfaces del chip. Los pines se tomaron de la serigrafía de la placa de demostración y del archivo \code{info.yaml} del proyecto.
+La Tabla~\ref{tab:conexiones} reúne las conexiones de las tres interfaces del chip en la placa tester. Los pines del chip se tomaron del archivo \code{info.yaml} del proyecto.
 
 \begin{table}[htbp]
 \centering
-\caption{Conexiones del femto\_UN con la flash emulada, la RAM y la UART.}
+\caption{Conexiones del femto\_UN con la flash, la RAM y la UART en la placa tester.}
 \label{tab:conexiones}
 {\small
 \begin{tabular}{l l l l l}
 \toprule
-\textbf{Interfaz} & \textbf{Señal} & \textbf{Pin del chip} & \textbf{Destino} & \textbf{Pin del destino} \\
+\textbf{Interfaz} & \textbf{Señal} & \textbf{Pin del chip} & \textbf{Destino} & \textbf{Punto de prueba} \\
 \midrule
-Flash (ESP32-C6) & Selección (CS)      & \code{uo[2]} & ESP32-C6 & GPIO7 \\
-                 & Reloj (CLK)         & \code{uo[5]} & ESP32-C6 & GPIO6 \\
-                 & Datos a la memoria (MOSI) & \code{uo[0]} & ESP32-C6 & GPIO5 \\
-                 & Datos al chip (MISO)& \code{ui[0]} & ESP32-C6 & GPIO4 \\
+Flash (ZD25WQ16B) & Selección (CS)      & \code{uo[2]} & /CS (pin 1) & TP3 \\
+                  & Reloj (CLK)         & \code{uo[5]} & CLK (pin 6) & TP4 \\
+                  & MOSI & \code{uo[0]} & DI (pin 5) & TP5 \\
+                  & MISO & \code{ui[0]} & DO (pin 2) & TP6 \\
 \midrule
-RAM (FM25V02)    & Selección (CS)      & \code{uo[3]} & FM25V02 & CS \\
-                 & Reloj (CLK)         & \code{uo[4]} & FM25V02 & SCK \\
-                 & Datos a la memoria (MOSI) & \code{uo[1]} & FM25V02 & SI \\
-                 & Datos al chip (MISO)& \code{ui[1]} & FM25V02 & SO \\
-                 & Alimentación        & 3,3\,V       & FM25V02 & VDD \\
+RAM (FM25V02)     & Selección (CS)      & \code{uo[3]} & /S (pin 1) & TP10 \\
+                  & Reloj (CLK)         & \code{uo[4]} & C (pin 6) & TP9 \\
+                  & MOSI & \code{uo[1]} & SI (pin 5) & TP8 \\
+                  & MISO & \code{ui[1]} & Q (pin 2) & TP7 \\
 \midrule
-UART (FTDI)      & Transmisión (TXD)   & \code{uo[7]} & USB-UART & RXD \\
-                 & Recepción (RXD)     & \code{ui[2]} & USB-UART & TXD \\
+UART (FTDI)       & Transmisión (TXD)   & \code{uo[7]} & J\_UART pin 2 & TP12 \\
+                  & Recepción (RXD)     & \code{ui[2]} & J\_UART pin 1 & TP11 \\
 \midrule
-Todas            & Tierra              & GND          & Todos    & GND \\
+LED               & Estado              & \code{uo[6]} & LED D2 & --- \\
 \bottomrule
 \end{tabular}
 }
@@ -374,69 +386,33 @@ Todas            & Tierra              & GND          & Todos    & GND \\
 
 \section{Condiciones del montaje}
 
-Cuatro condiciones resultaron necesarias para que el montaje funcione:
+Tres condiciones resultaron necesarias para que el montaje funcione:
 
 \begin{itemize}
   \item Los ocho interruptores DIP de la placa de demostración deben estar apagados; encendidos, fuerzan las entradas del chip.
-  \item No se unen los 3,3\,V de la placa de demostración y del ESP32-C6. Cada una se alimenta por su USB y solo comparten tierra. La FM25V02 se alimenta de los 3,3\,V de la placa de demostración.
-  \item La placa de demostración se conecta primero y el ESP32-C6 después. En el orden contrario, la placa de demostración arrancó en modo de carga de firmware.
+  \item El puente JP1 de la placa tester debe estar puesto: une los 3,3\,V de la placa de demostración con la alimentación de las dos memorias.
   \item El archivo \code{femto\_setup.py} de la placa de demostración selecciona el proyecto \code{tt\_um\_femto} y deja como entradas del RP2040 los pines que manejan la flash, la RAM y la UART, para no entrar en conflicto con ellos.
 \end{itemize}
 
 % ======================================================================
-\chapter{ESP32-C6 como memoria flash y primer arranque}
+\chapter{Primer arranque desde la memoria flash}
 \label{cap:flash}
 
 \section{Propósito}
 
 Este capítulo describe la prueba con la que el femto\_UN ejecutó su primer programa en hardware: arrancar desde una memoria de programa y enviar el mensaje \code{Hello World from femto UN} por la UART.
 
-La memoria de programa no es un chip de flash, sino un ESP32-C6 programado para comportarse como una flash SPI de solo lectura. El capítulo explica por qué se llegó a esa solución, cómo funciona el emulador, qué se aprendió del bus SPI del chip al hacerlo funcionar y el resultado obtenido. El material está en dos carpetas del repositorio: \href{\repo/firmware/esp32_flash_emu}{firmware/esp32\_flash\_emu}, con el programa del ESP32, y \href{\repo/asic/hello_world_uart}{asic/hello\_world\_uart}, con la prueba completa.
+La memoria de programa es la flash SPI de la placa femto\_UN tester. El capítulo describe esa memoria, qué se aprendió del bus SPI del chip al hacerlo arrancar y el resultado obtenido. Las capturas y sesiones del analizador están en \href{\repo/hardware_tests/chip_femto_UN}{hardware\_tests/chip\_femto\_UN}.
 
-\section{Por qué un ESP32 como memoria}
+\section{La memoria de programa}
 
-El plan inicial era usar un módulo comercial de flash SPI, grabado con un programador CH341A. Ese módulo resultó no ser confiable por dos razones:
+La flash de la placa tester es una ZD25WQ16B de 16\,Mbit en encapsulado SOIC-8, alimentada a 3,3\,V. El programa se graba fuera del procesador con un programador CH341A y la herramienta \code{flashrom}, a partir de la dirección~0, y el chip lo lee con el comando de lectura \code{03}.
 
-\begin{itemize}
-  \item El programa \code{flashrom} lo identificó como una W25Q64.W, con identificador \code{EF 60 17}. Esa familia trabaja a 1,8\,V, no a los 3,3\,V del chip.
-  \item Al medirlo, su pin de salida de datos estaba en corto con tierra, de modo que el procesador siempre leía ceros.
-\end{itemize}
-
-Con un ESP32-C6 disponible, se optó por programarlo para que respondiera como una flash. Además de reemplazar el módulo, esta solución dio una ventaja que un chip real no ofrece: el emulador registra cada transacción que recibe, y eso permitió ver qué le pedía exactamente el procesador.
-
-\section{El emulador de flash}
-
-El programa del ESP32 está en \code{esp32\_flash\_emu.ino}. Su comportamiento es el de una flash SPI en modo~0, limitada a la lectura:
-
-\begin{enumerate}
-  \item Espera a que la línea de selección baje.
-  \item Lee los ocho bits del comando, uno en cada flanco de subida del reloj.
-  \item Si el comando es de lectura (\code{0x03}), lee los 24 bits de dirección y entrega los bytes del programa, uno tras otro, mientras la línea de selección siga en bajo.
-  \item Si el comando es cualquier otro, lo ignora y deja la línea de datos en alto.
-  \item Cuando la línea de selección sube, vuelve a dejar la línea de datos en alto y espera la siguiente transacción.
-\end{enumerate}
-
-Las direcciones que quedan fuera del programa devuelven \code{FF}, como una flash borrada. El punto~4 es la parte central del emulador y corresponde a este fragmento:
-
-\begin{lstlisting}
-// Solo responde a READ (0x03). Cualquier otra cosa se ignora
-// y MISO queda en alto.
-if (bits != 0x03) { logit(bits, 3, 0, 0); return; }
-\end{lstlisting}
-
-El programa del procesador se incluye en el emulador como un arreglo de bytes, generado a partir del archivo binario con \code{xxd -i}, y queda en \code{firmware.h}.
-
-\subsection{Atención del bus por software}
-
-El emulador no usa el periférico SPI del ESP32. Lee y escribe los pines directamente desde un bucle, consultando el registro de entradas del microcontrolador. Esto da control total sobre el momento en que se muestrea cada línea, que es lo que permitió ajustarlo al comportamiento particular del chip, pero limita la velocidad: funciona con el reloj del procesador en 100\,kHz, lo que da un reloj SPI de unos 33\,kHz, y no a los 24\,MHz para los que se diseñó el chip.
-
-\subsection{Registro de transacciones}
-
-El emulador guarda las últimas 32 transacciones con su comando, su dirección y la cantidad de bytes enviados. Con el procesador en reset, al escribir \code{p} en el monitor serie imprime ese registro, y con \code{c} lo borra. Cada transacción queda clasificada como lectura atendida, comando ignorado o transacción incompleta. Mientras el procesador corre, el emulador no atiende el monitor serie, para no perder flancos del reloj.
+Antes de la placa tester se probó un módulo comercial de flash, que no sirvió: \code{flashrom} lo identificó como una W25Q64.W (\code{EF 60 17}), una familia de 1,8\,V, y su pin de salida de datos estaba en corto con tierra, de modo que el procesador siempre leía ceros.
 
 \section{Comportamiento del bus SPI del chip}
 
-Para que el emulador funcionara hubo que entender cómo lee la memoria el chip fabricado. Lo que sigue sale de leer el Verilog que se envió a fabricar (commit \code{baab83f} del repositorio \code{cicamargoba/femto\_UN}) y de las capturas del analizador lógico.
+Para que el procesador arrancara hubo que entender cómo lee la memoria el chip fabricado. Lo que sigue sale de leer el Verilog que se envió a fabricar (commit \code{baab83f} del repositorio \code{cicamargoba/femto\_UN}) y de las capturas del analizador lógico.
 
 \subsection{El reloj SPI nunca se detiene}
 
@@ -515,7 +491,7 @@ Con el reloj en 100\,kHz resultan 481 baudios. El valor se comprobó en el anali
 
 \begin{enumerate}
   \item \textbf{Compilar el programa del procesador.} Se usa el programa \code{uart\_full\_demo.S} del repositorio del femto\_UN, compilado con \code{riscv-none-elf-gcc}. El proceso genera \code{firmware\_shifted.bin}, de 1120 bytes.
-  \item \textbf{Cargar el emulador en el ESP32-C6.} Se convierte el binario a \code{firmware.h} y se compila y carga con \code{arduino-cli}.
+  \item \textbf{Grabar la flash.} Con el programador CH341A y \code{flashrom} se graba en la flash de la placa tester una imagen del tamaño de la memoria, con \code{firmware\_shifted.bin} desde la dirección~0 y el resto en \code{FF}.
   \item \textbf{Configurar la placa de demostración.} El archivo \code{femto\_setup.py} se copia a la placa con \code{mpremote}. Este archivo selecciona el proyecto \code{tt\_um\_femto}, libera los pines que usan la flash, la RAM y la UART, pone el reloj a la frecuencia pedida y deja el chip en reset.
   \item \textbf{Abrir la UART.} En una terminal se abre \code{minicom} a 481 baudios sobre el adaptador USB-UART.
   \item \textbf{Soltar el reset.} En otra terminal, desde la consola de la placa de demostración, se ejecuta la configuración y se libera el reset.
@@ -531,11 +507,11 @@ mpremote connect /dev/ttyACM0
 >>> tt.reset_project(False)
 \end{lstlisting}
 
-El procedimiento completo, con todos los comandos, está en el README de la prueba.
+El procedimiento completo, con todos los comandos, está en \href{\repo/hardware_tests/chip_femto_UN}{hardware\_tests/chip\_femto\_UN}.
 
 \section{Resultado}
 
-Cerca de un segundo después de soltar el reset aparece el mensaje en \code{minicom}, como se ve en la Figura~\ref{fig:hello_minicom}. En la consola de la placa de demostración aparecen avisos de posible conflicto en \code{ui\_in0} a \code{ui\_in2}: son las líneas que manejan el ESP32 y el adaptador USB-UART, y por eso la configuración las deja como entradas.
+Cerca de un segundo después de soltar el reset aparece el mensaje en \code{minicom}, como se ve en la Figura~\ref{fig:hello_minicom}. En la consola de la placa de demostración aparecen avisos de posible conflicto en \code{ui\_in0} a \code{ui\_in2}: son las líneas que manejan la flash, la RAM y el adaptador USB-UART, y por eso la configuración las deja como entradas.
 
 \begin{figure}[htbp]
 \centering
@@ -560,7 +536,7 @@ La Figura~\ref{fig:hello_pv} muestra la misma prueba en el analizador lógico. E
 \label{fig:hello_pv_uart}
 \end{figure}
 
-La captura completa de PulseView (\code{ESP\_32\_FLASH\_TX}, 2\,s a 1\,MHz) se analizó también fuera de PulseView. En ella hay 1010 transacciones en el bus de la flash: 822 lecturas atendidas (\code{03}) y 187 que llegan como \code{06} y la memoria ignora. La decodificación de la línea TX a 481 baudios devuelve los 27 bytes del mensaje, \code{Hello World from femto UN} seguido del salto de línea, entre los 25,7\,ms y los 946,5\,ms de la captura.
+La captura completa de PulseView del arranque (2\,s a 1\,MHz) se analizó también fuera de PulseView. En ella hay 1010 transacciones en el bus de la flash: 822 lecturas atendidas (\code{03}) y 187 que llegan como \code{06} y la memoria ignora. La decodificación de la línea TX a 481 baudios devuelve los 27 bytes del mensaje, \code{Hello World from femto UN} seguido del salto de línea, entre los 25,7\,ms y los 946,5\,ms de la captura.
 
 Después del mensaje, el programa queda en un bucle de espera. Su retardo está calibrado para 24\,MHz, así que a 100\,kHz cada vuelta del bucle dura unos dos minutos.
 
@@ -579,15 +555,11 @@ La Tabla~\ref{tab:problemas_flash} recoge los problemas que aparecieron durante 
 \textbf{Síntoma} & \textbf{Causa} & \textbf{Solución} \\
 \midrule
 \endhead
-Con la flash real, MISO siempre en 0 y el procesador repite \code{06 00 00 00} & MISO en bajo en reposo: el procesador queda en el bucle de cargas & Dejar MISO en alto en reposo \\
+Con el módulo de flash defectuoso, MISO siempre en 0 y el procesador repite \code{06 00 00 00} & MISO en bajo en reposo: el procesador queda en el bucle de cargas & La memoria debe dejar MISO en alto en reposo (flash de la placa tester) \\
 \code{ui[0]} forzado en 0 & La placa de demostración seguía manejando el pin como salida & Asignar el modo de entrada con \code{.mode = Pin.IN} \\
 Entradas leyendo en alto y aviso de conflicto & Interruptores DIP encendidos & Todos apagados \\
-La UART envía 27 bytes \code{00} en lugar del texto & El emulador contestaba también los comandos \code{06} y el procesador no reiniciaba & El emulador solo responde a \code{03} \\
-\code{minicom} no muestra nada a 481 baudios & Los bytes eran \code{00}, que no se ven en pantalla & Medir el ancho de bit con el analizador \\
-Con la punta del analizador en MISO, la línea no sube & La punta carga la línea hacia abajo & Medir sin esa punta, o manejar MISO con el ESP32 \\
-La placa de demostración arranca en modo de carga & El ESP32 se conectó primero & Conectar primero la placa de demostración \\
+Con la punta del analizador en MISO, la línea no sube & La punta carga la línea hacia abajo & Medir sin esa punta \\
 No aparece el puerto del adaptador USB-UART & Falta el controlador & \code{sudo modprobe ftdi\_sio} \\
-El ESP32 se reinicia por el watchdog & El emulador desactivaba las interrupciones con la selección atascada en bajo & Se quitó esa desactivación \\
 \bottomrule
 \end{longtable}
 }
@@ -611,13 +583,12 @@ Solo contesta \code{03} y no ve el flanco de la fase~1 & La letra \code{H} repet
 \end{tabular}
 \end{table}
 
-El primer caso coincide con lo observado en hardware antes de corregir el emulador: 3564 ciclos a 100\,kHz son 35,6\,ms, y entre bytes se midieron cerca de 35,5\,ms. El segundo es el resultado final. El tercero no se ha visto en hardware; es una predicción del modelo que indica qué buscar si otra memoria llega a fallar.
+El segundo caso es el que se observa en hardware. Los otros dos son predicciones del modelo que indican qué buscar si una memoria contesta comandos distintos de \code{03} o no alcanza a ver el flanco de la fase~1.
 
 \section{Limitaciones}
 
 \begin{itemize}
-  \item El ESP32-C6 queda como la memoria de programa de las pruebas. El módulo de flash no sirvió y no se volverá a usar.
-  \item Por esa razón las pruebas corren a 100\,kHz: el ESP32 atiende el bus por software y no alcanza el rango de 22,5 a 25\,MHz para el que se diseñó el chip. El comportamiento del procesador a esa velocidad queda sin comprobar.
+  \item Las pruebas se hicieron con el reloj del procesador en 100\,kHz. El comportamiento del procesador en el rango de 22,5 a 25\,MHz para el que se diseñó el chip queda sin comprobar.
   \item Las cargas de datos desde la flash no funcionan en este chip. El programa de demostración las evita usando valores inmediatos.
 \end{itemize}
 
@@ -627,17 +598,17 @@ El primer caso coincide con lo observado en hardware antes de corregir el emulad
 
 \section{Propósito}
 
-Con el procesador arrancando desde el ESP32-C6, quedaba por probar el segundo bus SPI del chip: el de la memoria RAM. Este capítulo describe dos programas que se ejecutaron en el femto\_UN para comprobarlo. El primero lee y escribe posiciones fijas de la RAM e imprime los valores por la UART. El segundo usa la RAM como almacenamiento real: recibe texto por la UART, lo guarda en la memoria y lo devuelve en mayúsculas.
+Con el procesador arrancando desde la flash, quedaba por probar el segundo bus SPI del chip: el de la memoria RAM. Este capítulo describe dos programas que se ejecutaron en el femto\_UN para comprobarlo. El primero lee y escribe posiciones fijas de la RAM e imprime los valores por la UART. El segundo usa la RAM como almacenamiento real: recibe texto por la UART, lo guarda en la memoria y lo devuelve en mayúsculas.
 
 En el camino apareció un problema que no tiene solución en el hardware: el controlador de RAM del chip no envía el comando que la memoria exige antes de cada escritura. El capítulo explica cómo se resolvió desde el programa, aprovechando el mismo defecto de sincronización del reloj SPI descrito en el Capítulo~\ref{cap:flash}.
 
-Todo se hizo con el montaje del Capítulo~\ref{cap:montaje}: el ESP32-C6 como memoria de programa, el reloj del procesador en 100\,kHz y la UART a 481 baudios.
+Todo se hizo con el montaje del Capítulo~\ref{cap:montaje}: la flash y la RAM de la placa femto\_UN tester, el reloj del procesador en 100\,kHz y la UART a 481 baudios.
 
 \section{La memoria FM25V02}
 
 La FM25V02 es una memoria ferroeléctrica (F-RAM) de 256\,kbit, es decir 32\,KB, con interfaz SPI y alimentación de 3,3\,V. Se lee y se escribe como una RAM, byte a byte y sin tiempos de espera, pero a diferencia de una RAM convencional conserva los datos sin alimentación. Esa propiedad se aprovechó para comprobar que las escrituras realmente llegan a la memoria.
 
-Antes de conectarla al procesador, la memoria se probó sola con el ESP32-C6, que leyó su identificador (\code{C2 22 00}) y recorrió los 32\,KB sin errores. En esa prueba quedaron grabados algunos datos que el primer programa de este capítulo vuelve a leer. La Tabla~\ref{tab:comandos} muestra los comandos de la memoria que intervienen en este capítulo.
+Antes de conectarla al procesador, la memoria se probó sola: se leyó su identificador (\code{C2 22 00}) y se recorrieron los 32\,KB sin errores. En esa prueba quedaron grabados algunos datos que el primer programa de este capítulo vuelve a leer. La Tabla~\ref{tab:comandos} muestra los comandos de la memoria que intervienen en este capítulo.
 
 \begin{table}[htbp]
 \centering
@@ -659,7 +630,7 @@ La memoria solo acepta un WRITE si antes recibió un WREN, y cada escritura comp
 
 \section{Montaje}
 
-La FM25V02 se montó en un adaptador SOIC, elemento~5 de la Figura~\ref{fig:montaje_general}, y se conectó a los pines del chip indicados en la Tabla~\ref{tab:conexiones}. El archivo \code{femto\_setup.py} ya libera los pines \code{ui[1]}, \code{uo[3]} y \code{uo[4]}, así que no hubo que cambiar la configuración de la placa de demostración.
+La FM25V02 es la memoria U2 de la placa femto\_UN tester (Figura~\ref{fig:tester}) y queda conectada a los pines del chip indicados en la Tabla~\ref{tab:conexiones}. El archivo \code{femto\_setup.py} ya libera los pines \code{ui[1]}, \code{uo[3]} y \code{uo[4]}, así que no hubo que cambiar la configuración de la placa de demostración.
 
 \section{El bus de la RAM en el chip}
 
@@ -747,7 +718,7 @@ El programa se ejecutó varias veces seguidas, reiniciando el procesador desde l
 La primera ejecución muestra solo ceros. En ese momento el cable de 3,3\,V de la RAM no hacía buen contacto; una vez corregido, todas las ejecuciones siguientes funcionaron. A partir de ahí, cada línea confirma una parte de la prueba:
 
 \begin{itemize}
-  \item \textbf{Lectura.} L1 y L2 devuelven \code{7EFDFCFB} y \code{6EEDECEB}, los datos que dejó grabados la prueba con el ESP32, con el bit~31 descartado.
+  \item \textbf{Lectura.} L1 y L2 devuelven \code{7EFDFCFB} y \code{6EEDECEB}, los datos que dejó grabados la prueba previa de la memoria, con el bit~31 descartado.
   \item \textbf{Escritura.} En E1, el valor releído es siempre el anterior más uno: \code{00000001 00000002}, \code{00000002 00000003}, y así sucesivamente.
   \item \textbf{Necesidad del WREN.} En E2 el valor releído es siempre igual al anterior (\code{4ECDCCCB}). Sin el WREN provocado, la memoria rechaza la escritura.
   \item \textbf{Persistencia.} En la Figura~\ref{fig:ram_desconexion}, la consola de la placa de demostración muestra un error de entrada y salida, porque se perdió la conexión con la placa. Al volver a configurarla y soltar el reset, el contador continúa en \code{00000005 00000006}: el valor escrito se conservó en la memoria ferroeléctrica.
@@ -784,7 +755,7 @@ La captura de PulseView \code{RAM\_1} (10\,s a 1\,MHz) registra el bus de la RAM
 
 La captura confirma con el propio bus lo que muestra la UART. Las Figuras~\ref{fig:ram_lecturas} a~\ref{fig:ram_e2} muestran esas transacciones en PulseView.
 
-\textbf{Lecturas L1 y L2.} La Figura~\ref{fig:ram_lecturas} muestra las dos lecturas de posiciones fijas. El comando llega completo como \code{03}, seguido de la dirección, y la memoria responde con los datos grabados en la prueba con el ESP32: \code{FF FE FD FC FB} en \code{0x0000} y \code{EF EE ED EC EB} en \code{0x1000}. Una vez descartado el bit~31, son los valores \code{7EFDFCFB} y \code{6EEDECEB} que imprime la UART.
+\textbf{Lecturas L1 y L2.} La Figura~\ref{fig:ram_lecturas} muestra las dos lecturas de posiciones fijas. El comando llega completo como \code{03}, seguido de la dirección, y la memoria responde con los datos grabados en la prueba previa: \code{FF FE FD FC FB} en \code{0x0000} y \code{EF EE ED EC EB} en \code{0x1000}. Una vez descartado el bit~31, son los valores \code{7EFDFCFB} y \code{6EEDECEB} que imprime la UART.
 
 \begin{figure}[htbp]
 \centering
@@ -848,7 +819,7 @@ La primera versión, \code{mayus.S}, funcionó de forma intermitente: con la pal
 
 \subsection{Causa de los fallos}
 
-El origen está en la flash emulada. De vez en cuando el ESP32 no alcanza a atender una lectura de instrucción, y el procesador lee \code{FFFFFFFF}, que ejecuta como un salto hacia atrás (\code{jal x31, -2}). El efecto alterna: unas veces solo reintenta la lectura, y otras ejecuta además la instrucción anterior.
+El origen está en las lecturas de instrucción. De vez en cuando una lectura no se completa, y el procesador lee \code{FFFFFFFF}, que ejecuta como un salto hacia atrás (\code{jal x31, -2}). El efecto alterna: unas veces solo reintenta la lectura, y otras ejecuta además la instrucción anterior.
 
 En la prueba anterior eso no tenía consecuencias visibles, pero aquí sí. Una instrucción repetida dura 198 ciclos más, o 201 si es un \code{PAD}, y desplaza la fase del reloj de la RAM. A partir de ese punto todos los \code{PAD} calculados quedan desalineados: el WREN deja de llegar, las escrituras se pierden o las lecturas devuelven datos corridos.
 
@@ -920,7 +891,7 @@ La Figura~\ref{fig:mayus_pv} muestra la vista general de esa actividad en el ana
 
 \begin{enumerate}
   \item \textbf{Compilar el programa.} Se agrega \code{ram\_test.S} o \code{mayus2.S} al Makefile del firmware en lugar de \code{uart\_full\_demo.S} y se compila con \code{make CROSS=riscv-none-elf}. El proceso genera \code{firmware\_shifted.bin}: 872 bytes para \code{ram\_test.S} y 1004 para \code{mayus2.S}.
-  \item \textbf{Cargar el programa en el ESP32-C6.} Se genera \code{firmware.h} con \code{xxd -i} y se carga el mismo emulador del Capítulo~\ref{cap:flash}.
+  \item \textbf{Grabar el programa en la flash.} Igual que en el Capítulo~\ref{cap:flash}, con el programador CH341A y \code{flashrom}.
   \item \textbf{Ejecutar.} Igual que en el Capítulo~\ref{cap:flash}: \code{minicom} a 481 baudios en una terminal y, en la consola de la placa de demostración, la configuración seguida de \code{tt.reset\_project(False)}.
   \item Con \code{mayus2.S}, escribir una palabra en \code{minicom} y pulsar Enter.
 \end{enumerate}
@@ -937,7 +908,7 @@ La Figura~\ref{fig:mayus_pv} muestra la vista general de esa actividad en el ana
 Todas las lecturas y escrituras en cero & El cable de 3,3\,V de la RAM no hacía buen contacto & Corregir la conexión de alimentación \\
 Las escrituras no cambian el contenido de la memoria & El controlador del chip no envía WREN & Lectura en fase mala antes de cada escritura \\
 La lectura que hace de WREN no cae en fase mala & La fase del reloj de la RAM depende de la secuencia exacta de instrucciones & Ajustar la fase con \code{PAD}, calculado con el modelo ciclo a ciclo \\
-Conversión a mayúsculas intermitente & Fallos ocasionales de la flash emulada repiten instrucciones y desalinean la fase & \code{mayus2.S}: código tolerante a repeticiones, escritura comprobada y reintentos \\
+Conversión a mayúsculas intermitente & Lecturas de instrucción incompletas repiten instrucciones y desalinean la fase & \code{mayus2.S}: código tolerante a repeticiones, escritura comprobada y reintentos \\
 Caracteres alterados en la salida de \code{ram\_test.S} & Errores de recepción en la UART a 481 baudios & El valor se confirma en las demás ejecuciones \\
 \bottomrule
 \end{longtable}
@@ -951,11 +922,11 @@ Caracteres alterados en la salida de \code{ram\_test.S} & Errores de recepción 
 
 \begin{itemize}
   \item El femto\_UN fabricado en TTSKY25b funciona en hardware: arranca desde una memoria de programa externa, ejecuta su programa y se comunica por la UART.
-  \item El arranque depende de dos condiciones de la memoria de programa: responder solo al comando de lectura y dejar la línea MISO en alto cuando está en reposo. Ambas aplican a cualquier memoria que se conecte al chip, sea el ESP32 o una memoria emulada en una FPGA.
+  \item El arranque depende de dos condiciones de la memoria de programa: responder solo al comando de lectura y dejar la línea MISO en alto cuando está en reposo. Ambas aplican a cualquier memoria que se conecte al chip, sea la flash de la placa tester o una memoria emulada en una FPGA o un microcontrolador.
   \item El bus de la RAM funciona: el procesador lee, escribe y conserva datos en la FM25V02. Las capturas del analizador confirman la secuencia WREN, WRITE y READ y que, sin el WREN, la memoria rechaza la escritura.
   \item Escribir depende de un efecto no previsto en el diseño, la pérdida del primer bit del comando. El método funciona, pero obliga a calcular la duración de cada tramo de código y a volver a calcularla con cualquier cambio en los accesos a la RAM.
   \item La versión robusta del programa de mayúsculas paga ese costo en velocidad: cada carácter puede requerir varias escrituras y lecturas antes de quedar confirmado.
-  \item Todo se probó a 100\,kHz, limitado por la flash emulada en el ESP32. A la frecuencia de diseño del chip las fases durarían nanosegundos y no se ha comprobado si el método sigue funcionando.
+  \item Todo se probó a 100\,kHz. A la frecuencia de diseño del chip las fases durarían nanosegundos y no se ha comprobado si el método sigue funcionando.
 \end{itemize}
 
 \section{Cambios propuestos para una segunda versión}

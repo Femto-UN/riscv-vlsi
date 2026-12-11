@@ -68,7 +68,7 @@ Con estas ocho se escriben todas las pruebas del repositorio:
 
 ## 4.4 Primer ejemplo: un contador
 
-Antes del procesador, un circuito de 15 líneas: [`design/ejemplos/cocotb_contador/`](../../design/ejemplos/cocotb_contador/).
+Antes del procesador, un circuito de unas 15 líneas: [`design/ejemplos/cocotb_contador/`](../../design/ejemplos/cocotb_contador/).
 
 **El circuito** (`contador.v`): cuenta en cada flanco de subida mientras `en = 1`; `rst = 1` lo pone en 0.
 

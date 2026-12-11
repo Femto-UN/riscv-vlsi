@@ -2,7 +2,7 @@
 #
 #   make sim          testbench en Verilog: Hello World por la UART      → make ver
 #   make cocotb       10 pruebas automáticas con cocotb                   → make ver_cocotb
-#   make sintesis     síntesis con Yosys y las celdas de SkyWater 130 nm
+#   make sintesis     síntesis con Yosys y las celdas de SkyWater 130 nm (make lib las descarga)
 #   make sim_post     simula el netlist sintetizado con el mismo testbench → make ver_post
 #   make tt_um_femto  simula el netlist post-layout del chip fabricado     → make ver_gl
 #   make svg          dibuja el circuito con netlistsvg
@@ -30,14 +30,10 @@ SIM_OBJS += ../sim_common/tb_limite.v
 # Modelos de las celdas de sky130 (simulación de netlists)
 SKY_OBJS = verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v
 
-# PDK de SkyWater 130 nm: por defecto el que instala create_SDK_TinyTapeOut.sh
-# (capítulo 1 de la guía). Otra ruta:  make sintesis PDK_ROOT=...
-PDK_ROOT ?= $(HOME)/ttsky25b-sdk/docker/pdk
-PDK      ?= sky130A
-LIB      ?= $(PDK_ROOT)/$(PDK)/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
-
 include ../sim_common/salidas.mk
 include ../sim_common/vista.mk
+# Librería de celdas de SkyWater 130 nm (el PDK de la sección 1.8 o solo el .lib: make lib)
+include ../sim_common/sky130.mk
 
 .PHONY: sim cocotb sintesis sim_post tt_um_femto svg ver ver_cocotb ver_post ver_gl clean
 
@@ -68,14 +64,9 @@ cocotb:
 		PLUSARGS="+vcd=$(OUT)/cocotb/$(TOP)_cocotb.vcd"
 
 # ---------------------------------------------------------------- síntesis
-$(LIB):
-	@echo "No se encontró la librería de celdas: $(LIB)"
-	@echo "Instale el PDK (guía, sección 1.8) o indique la ruta: make $(MAKECMDGOALS) PDK_ROOT=<ruta>"
-	@false
-
 sintesis: $(LIB)
 	@mkdir -p $(OUT)
-	yosys -q -l $(OUT)/sintesis.log -p " \
+	yosys -q -w "unsupported expression" -l $(OUT)/sintesis.log -p " \
 		read_verilog $(OBJS); \
 		hierarchy -check -top $(TOP); \
 		synth -top $(TOP) -flatten; \

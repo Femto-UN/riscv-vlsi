@@ -1,15 +1,17 @@
-// Contador de 8 bits con reset síncrono y habilitación.
-// Es el ejemplo mínimo para aprender cocotb (guía, capítulo 4).
-module contador (
-    input  wire       clk,
-    input  wire       rst,     // 1: pone la cuenta en 0
-    input  wire       en,      // 1: cuenta; 0: se queda quieto
-    output reg  [7:0] count
+// Contador con reset síncrono y habilitación (8 bits por defecto).
+// Es el ejemplo mínimo para aprender cocotb (guía, capítulo 4) y síntesis (capítulo 6).
+module contador #(
+    parameter ANCHO = 8                // bits del contador
+) (
+    input  wire             clk,
+    input  wire             rst,       // 1: pone la cuenta en 0
+    input  wire             en,        // 1: cuenta; 0: se queda quieto
+    output reg  [ANCHO-1:0] count
 );
     always @(posedge clk) begin
         if (rst)
-            count <= 8'd0;
+            count <= 0;
         else if (en)
-            count <= count + 8'd1;
+            count <= count + 1'b1;
     end
 endmodule

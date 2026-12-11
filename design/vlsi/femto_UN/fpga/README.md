@@ -12,7 +12,8 @@ El procesador de `femto_UN/src` corre en la FPGA con el bus SPI único:
 | `top_tang20k.v` | PLL de 27 a 24 MHz, reset (S0), IRQ con antirrebote (S1), `tt_um_femto` y LEDs |
 | `tang20k.cst` | Pines |
 | `tang20k.sdc` | Reloj de 27 MHz |
-| `build.tcl`, `Makefile` | Bitstream con Gowin (`make bitstream`) y carga (`make prog`) |
+| `Makefile` | Bitstream con el OSS CAD Suite (`make bitstream_oss`, `make prog_oss`) o con Gowin (`make bitstream`, `make prog`) |
+| `build.tcl` | Script de Gowin (`gw_sh`) |
 | `bin2h.py` | Convierte el programa `.bin` en `firmware.h` para el ESP32 |
 | `esp32_flash_emu/` | Emulador de flash para el ESP32-C6 y el programa de prueba (`firmware.h`) |
 
@@ -53,7 +54,7 @@ Todo el bus va en el **PMOD0** del Dock, el que está bajo "MIC ARRAY". GND es c
 
 1. **Programa de prueba:** `cd tinytapeout && make cocotb` lo simula y genera `build/cocotb/programa_fpga.bin`. `esp32_flash_emu/firmware.h` ya trae ese mismo programa; `make esp-firmware` lo vuelve a generar.
 2. **ESP32:** `make esp-upload`. El monitor serie del ESP32 (115200) debe mostrar `Primeros bytes: 13 00 00 00`.
-3. **FPGA:** `make bitstream` y luego `make prog`.
+3. **FPGA:** `make bitstream_oss` y luego `make prog_oss` (OSS CAD Suite, unos 4 minutos). Con Gowin EDA: `make bitstream` y `make prog`.
 4. **UART:** `sudo minicom -b 115200 -D /dev/ttyUSB0`. Después presiona S0 (reset).
 
 Lo que se debe ver:

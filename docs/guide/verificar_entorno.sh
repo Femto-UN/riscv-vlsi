@@ -65,12 +65,18 @@ esac
 
 echo
 echo "== cocotb =="
-if [ -f "$VENV/bin/activate" ]; then
+# cocotb: el del OSS CAD Suite; si Icarus no viene del OSS CAD, un venv en $VENV
+OSS_ENV="$(dirname "$(dirname "$(command -v iverilog 2>/dev/null || echo /x/x)")")/environment"
+if [ -f "$OSS_ENV" ] && [ -x "$(dirname "$OSS_ENV")/bin/cocotb-config" ]; then
+    # shellcheck disable=SC1090
+    source "$OSS_ENV" >/dev/null 2>&1
+    revisar "cocotb (OSS CAD)" obligatoria cocotb-config cocotb-config --version
+elif [ -f "$VENV/bin/activate" ]; then
     # shellcheck disable=SC1091
     source "$VENV/bin/activate"
-    revisar "cocotb" obligatoria cocotb-config cocotb-config --version
+    revisar "cocotb (venv)" obligatoria cocotb-config cocotb-config --version
 else
-    printf '  %-22s %s  (no existe %s)\n' "cocotb" "$(rojo FALTA)" "$VENV"; FALTA=$((FALTA+1))
+    printf '  %-22s %s  (ni en el OSS CAD Suite ni en %s)\n' "cocotb" "$(rojo FALTA)" "$VENV"; FALTA=$((FALTA+1))
 fi
 
 if [ "$1" != "--rapido" ] && command -v iverilog >/dev/null; then

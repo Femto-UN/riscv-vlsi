@@ -162,7 +162,7 @@ El [OSS CAD Suite](https://github.com/YosysHQ/oss-cad-suite-build) es una distri
    source ~/.bashrc
    ```
 
-   Se usa `export PATH` y no `source ~/oss-cad-suite/environment`, porque `environment` cambia también el Python de la terminal y eso interfiere con el entorno de cocotb de la sección 1.5.
+   Con esto quedan disponibles las herramientas en cualquier terminal, sin cambiar el Python del sistema. El entorno completo del OSS CAD Suite (`source ~/oss-cad-suite/environment`), que también cambia el Python, solo hace falta para cocotb (sección 1.5).
 
 3. Comprobar:
 
@@ -211,32 +211,47 @@ Los mensajes `VCD warning: array word ... will conflict with an escaped identifi
 
 [cocotb](https://www.cocotb.org/) permite escribir los testbenches en Python: Python genera los estímulos (reloj, reset, datos por la UART, modelos de las memorias SPI) y revisa los resultados con `assert`, mientras Icarus simula el Verilog. En este repositorio lo usan `design/vlsi/tinytapeout` (`make cocotb`), `design/femto_UN_fabricated/verification` y `design/femto_UN_fabricated/test`.
 
-1. Crear un entorno virtual de Python solo para cocotb, con el Python del sistema:
+**El OSS CAD Suite ya trae cocotb**, con su propio Python. No hay que instalar nada más; solo activar su entorno antes de correr una simulación con cocotb.
+
+1. Crear un atajo para activar el entorno del OSS CAD Suite:
 
    ```bash
-   /usr/bin/python3 -m venv ~/venvs/cocotb
-   source ~/venvs/cocotb/bin/activate
-   pip install --upgrade pip
-   pip install cocotb pytest
-   ```
-
-2. Crear un atajo para activarlo:
-
-   ```bash
-   echo "alias cocotb='source ~/venvs/cocotb/bin/activate'" >> ~/.bashrc
+   echo "alias cocotb='source ~/oss-cad-suite/environment'" >> ~/.bashrc
    source ~/.bashrc
    ```
 
-   Desde ahora, en cada terminal nueva se escribe `cocotb` antes de correr una simulación con cocotb. El inicio de la línea de comandos muestra `(cocotb)` mientras el entorno está activo; `deactivate` lo cierra.
+   Desde ahora, en cada terminal nueva se escribe `cocotb` antes de correr una simulación con cocotb. El inicio de la línea de comandos muestra `⦗OSS CAD Suite⦘` mientras el entorno está activo. Para salir de él, se cierra la terminal.
 
-3. Comprobar:
+2. Comprobar:
 
    ```bash
    cocotb
+   which python3 cocotb-config
    cocotb-config --version
    ```
 
-> **Alternativa:** el OSS CAD Suite también trae cocotb en su Python interno y se activa con `source ~/oss-cad-suite/environment`. La guía usa un entorno aparte para no mezclar ese Python con el del sistema y poder elegir la versión de cocotb.
+   Resultado esperado (la versión cambia según la fecha del OSS CAD Suite):
+
+   ```text
+   /home/<usuario>/oss-cad-suite/py3bin/python3
+   /home/<usuario>/oss-cad-suite/bin/cocotb-config
+   2.1.0.dev0+41564633
+   ```
+
+   ![cocotb del OSS CAD Suite](img/cap01/07_cocotb_version.png)
+
+3. Correr las pruebas automáticas del procesador:
+
+   ```bash
+   cd ~/riscv-vlsi/design/vlsi/tinytapeout
+   make cocotb
+   ```
+
+   Son 10 pruebas (instrucciones, saltos, memorias, UART, interrupciones y el programa de la FPGA) y tardan cerca de un minuto y medio. Al final aparece la tabla de resultados con `TESTS=10 PASS=10 FAIL=0 SKIP=0`. El capítulo 4 explica cómo funcionan.
+
+   ![Resultado de make cocotb](img/cap01/08_make_cocotb.png)
+
+> **¿Por qué no un entorno virtual (`venv`) con el Python del sistema?** Los programas de `~/oss-cad-suite/bin` son scripts que fijan `PYTHONHOME` y las bibliotecas del OSS CAD Suite antes de arrancar. Si cocotb se instala con `pip` en un `venv` del sistema, `vvp` mezcla los dos Python y la simulación se detiene con `Failed to import encodings module`. El `venv` solo sirve cuando Icarus Verilog **no** viene del OSS CAD Suite (instalado con `apt` o compilado desde el código fuente); en ese caso: `python3 -m venv ~/venvs/cocotb`, `source ~/venvs/cocotb/bin/activate` y `pip install cocotb pytest`.
 
 ---
 
@@ -462,7 +477,8 @@ Al final muestra un resumen: `OK` para lo que funciona, `FALTA` para lo que no e
 |---|---|
 | `iverilog: command not found` | El `PATH` no incluye el OSS CAD Suite. Revisar la línea de la sección 1.4 en `~/.bashrc` y abrir una terminal nueva. |
 | `VVP input file 12.0 can not be run with run time version 13.0` | Quedó un archivo compilado con otra versión de Icarus. Ejecutar `make clean` en esa carpeta y volver a simular. |
-| `cocotb-config: command not found` o `No module named cocotb` | El entorno de cocotb no está activo. Escribir `cocotb` (o `source ~/venvs/cocotb/bin/activate`). |
+| `cocotb-config: command not found` o `No module named cocotb` | El entorno de cocotb no está activo. Escribir `cocotb` (o `source ~/oss-cad-suite/environment`). |
+| `Failed to import encodings module` al correr `make cocotb` | cocotb se instaló en un `venv` con el Python del sistema y choca con el `vvp` del OSS CAD Suite. Cerrar el `venv` (`deactivate`) y usar el cocotb del OSS CAD Suite (sección 1.5). |
 | GTKWave no abre en WSL | Actualizar WSL: `wsl --update` en PowerShell y luego `wsl --shutdown`. Requiere Windows 10 21H2 o Windows 11. |
 | `riscv32-unknown-elf-gcc: command not found` al compilar firmware | Falta indicar el prefijo de xPack: `make CROSS=riscv-none-elf`. |
 | `gw_sh` falla al cargar Qt o `libfreetype` | Gowin trae bibliotecas propias que chocan con las del sistema. Probar `QT_QPA_PLATFORM=minimal` y `LD_LIBRARY_PATH=$HOME/gowin/IDE/lib`. Más detalle en el [anexo de Fedora](anexo_fedora.md). |

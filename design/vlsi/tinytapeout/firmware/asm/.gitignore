@@ -1,0 +1,13 @@
+# Archivos que genera "make CROSS=riscv-none-elf" (no se versionan).
+# El que usan las simulaciones se copia a design/vlsi/tinytapeout/firmware_flash.hex
+*.o
+firmware.bin
+firmware.elf
+firmware.hex
+firmware.lst
+firmware.map
+firmware_flash.hex
+firmware_flash_intel.hex
+firmware_full.bin
+firmware_shifted.bin
+firmware_shifted.hex

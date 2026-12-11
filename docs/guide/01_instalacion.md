@@ -287,16 +287,29 @@ El femto_UN ejecuta programas RV32I que se compilan en el computador y se cargan
    riscv-none-elf-gcc --version | head -n 1
    ```
 
-**Prefijo del compilador.** Los Makefiles de firmware del repositorio esperan nombres como `riscv32-unknown-elf-gcc` o `riscv64-unknown-elf-gcc`. Con xPack se indica el prefijo al llamar a `make`:
+   Resultado esperado (la versión puede ser más nueva):
+
+   ```text
+   riscv-none-elf-gcc (xPack GNU RISC-V Embedded GCC x86_64) 15.2.0
+   ```
+
+   ![Versión del compilador RISC-V](img/cap01/09_riscv_gcc.png)
+
+**Compilar el programa de ejemplo.** El programa que ejecuta `make sim` está en `design/vlsi/tinytapeout/firmware/asm/test_ram_load.S`: guarda la frase `Hello World` en la RAM SPI y la envía por la UART. Los Makefiles de firmware esperan compiladores con nombres como `riscv32-unknown-elf-gcc`; con xPack se indica el prefijo al llamar a `make`:
 
 ```bash
-cd ~/riscv-vlsi/design/vlsi/tinytapeout/firmware/firmware_words_src && make
-cd ../asm && make CROSS=riscv-none-elf
+cd ~/riscv-vlsi/design/vlsi/tinytapeout/firmware/asm
+make CROSS=riscv-none-elf
+git -C ~/riscv-vlsi status --short
 ```
+
+`make` ensambla el programa, genera la imagen de la flash (`firmware_flash.hex`) y la copia a `design/vlsi/tinytapeout/`, donde la leen las simulaciones. Como el programa no cambió, `git status` no debe mostrar nada: los archivos intermedios (`.o`, `.elf`, `.lst`, `.bin`...) no se guardan en el repositorio. Si se modifica el `.S`, la siguiente `make sim` ya ejecuta el programa nuevo.
+
+![Compilación del firmware](img/cap01/10_firmware.png)
 
 En `design/femto_UN_fabricated/verification/firmware` el prefijo lleva el guion final: `make CROSS=riscv-none-elf-`.
 
-> El firmware que usan las simulaciones ya viene compilado en el repositorio (`firmware_flash.hex`); compilarlo solo hace falta para cambiar el programa.
+> El firmware que usan las simulaciones ya viene compilado en el repositorio; compilarlo solo hace falta para cambiar el programa. `firmware_words_src/firmware_words` es una herramienta ya compilada que usa el Makefile; no hace falta compilarla.
 
 ---
 

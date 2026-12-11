@@ -12,6 +12,10 @@ El punto de partida es **femto_UN**, un microcontrolador basado en el núcleo RI
 - **El chip funciona en hardware:** arranque con flash emulada, `Hello World from femto UN` por UART y lectura, escritura y persistencia en una RAM FM25V02 → [`hardware_tests/chip_femto_UN/`](hardware_tests/chip_femto_UN/)
 - **Informe técnico de las pruebas** → [PDF](reports/femto_UN_tests/informe_pruebas_femto_UN.pdf) · [fuentes](reports/femto_UN_tests/)
 
+## Guía paso a paso
+
+Para instalar las herramientas y aprender a simular, sintetizar e implementar el procesador en Windows (WSL), Ubuntu o Debian: **[guía del flujo de diseño](docs/guide/README.md)**.
+
 ## Estado por objetivo
 
 | Objetivo | Issue | Dónde | Estado |
@@ -37,7 +41,7 @@ riscv-vlsi/
 ├── hardware_tests/           Pruebas en hardware real
 │   └── chip_femto_UN/        Fotos, capturas y sesiones de PulseView
 ├── reports/                  Documentos técnicos
-└── docs/                     Guía de colaboración del equipo
+└── docs/                     Guía del flujo de diseño y guía de colaboración
 ```
 
 | Carpeta | Contenido |
@@ -46,7 +50,7 @@ riscv-vlsi/
 | [`asic/`](asic/) | Fabricación con Tiny Tapeout |
 | [`hardware_tests/`](hardware_tests/) | Pruebas en hardware real |
 | [`reports/`](reports/) | Informes técnicos |
-| [`docs/`](docs/) | Guía de colaboración |
+| [`docs/`](docs/) | [Guía del flujo de diseño](docs/guide/README.md) y guía de colaboración |
 
 ## Cómo colaborar
 

@@ -1,29 +1,42 @@
-GW_SH       ?= gw_sh
-TOP         := led
-SRC         := src/led_blink.v
-CST         := constraints/led.cst
-NETLIST     := build/netlist_gw.v
-BITSTREAM   := build/led/impl/pnr/led.fs
+# Flujo 100 % abierto (OSS CAD Suite) para la Tang Primer 20K
+#   make         sintetiza, enruta y genera build/blink.fs
+#   make prog    carga en SRAM (se borra al apagar)
+#   make flash   graba en la flash SPI (queda permanente)
+#   make detect  verifica que la FPGA está conectada
+#   make clean   borra build/
+TOP    := blink
+SRC    := src/blink.v
+CST    := constraints/tang20k.cst
+DEVICE := GW2A-LV18PG256C8/I7
+FAMILY := GW2A-18
+FREQ   := 27
 
-export QT_QPA_PLATFORM := offscreen
+BUILD  := build
+FS     := $(BUILD)/$(TOP).fs
 
-.PHONY: all synth pnr program clean
+.PHONY: all prog flash detect clean
 
-all: pnr
+all: $(FS)
 
-$(NETLIST): $(SRC)
-	mkdir -p build
-	yosys synth.ys
+$(BUILD)/$(TOP).json: $(SRC)
+	mkdir -p $(BUILD)
+	yosys -q -p "read_verilog $(SRC); synth_gowin -top $(TOP) -json $@"
 
-synth: $(NETLIST)
+$(BUILD)/$(TOP)_pnr.json: $(BUILD)/$(TOP).json $(CST)
+	nextpnr-himbaechel --json $< --write $@ --device $(DEVICE) \
+		--vopt family=$(FAMILY) --vopt cst=$(CST) --freq $(FREQ)
 
-$(BITSTREAM): $(NETLIST) $(CST)
-	$(GW_SH) pnr.tcl
+$(FS): $(BUILD)/$(TOP)_pnr.json
+	gowin_pack -d $(FAMILY) -o $@ $<
 
-pnr: $(BITSTREAM)
+prog: $(FS)
+	openFPGALoader -b tangprimer20k -m $<
 
-program: $(BITSTREAM)
-	openFPGALoader -b tangprimer20k $(BITSTREAM)
+flash: $(FS)
+	openFPGALoader -b tangprimer20k -f $<
+
+detect:
+	openFPGALoader -b tangprimer20k --detect
 
 clean:
-	rm -rf build
+	rm -rf $(BUILD)

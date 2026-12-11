@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="800" viewBox="0 0 1400 800">
+  <defs>
+    <marker id="an" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#10213A"/>
+    </marker>
+    <marker id="ag" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#1F7A55"/>
+    </marker>
+    <marker id="ao" markerWidth="14" markerHeight="14" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0,0 L14,7 L0,14 Z" fill="#D9702A"/>
+    </marker>
+    <style>
+      .title { font: 700 28px Arial, sans-serif; fill: #10213A; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #4A5568; }
+      .head { font: 700 18px Arial, sans-serif; fill: #FFFFFF; }
+      .label { font: 700 12px Arial, sans-serif; letter-spacing: 1px; }
+      .h3 { font: 700 16px Arial, sans-serif; fill: #10213A; }
+      .text { font: 400 14px Arial, sans-serif; fill: #1E293B; }
+      .small { font: 400 12.5px Arial, sans-serif; fill: #4A5568; }
+      .mono { font: 400 13px monospace; fill: #10213A; }
+      .monob { font: 700 13.5px monospace; fill: #10213A; }
+      .pass { font: 700 13.5px monospace; fill: #1F7A55; }
+      .arrow { font: 400 13px monospace; fill: #10213A; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="800" fill="#FBFAF7"/>
+  <text x="40" y="50" class="title">Qué pasa al correr make cocotb</text>
+  <text x="40" y="78" class="subtitle">Cuatro pasos, de los archivos al PASS / FAIL; el paso 3 se repite para cada una de las 10 pruebas</text>
+
+  <!-- ================= 1. COMPILA ================= -->
+  <rect x="40" y="105" width="300" height="300" rx="14" fill="#F2F4F8" stroke="#10213A" stroke-width="2"/>
+  <path d="M40 119 Q40 105 54 105 H326 Q340 105 340 119 V150 H40 Z" fill="#10213A"/>
+  <text x="58" y="134" class="label" fill="#9FB3CC">1 · COMPILA</text>
+  <text x="170" y="135" class="head">iverilog</text>
+  <text x="58" y="180" class="text">Junta el Verilog en un</text>
+  <text x="58" y="199" class="text">ejecutable de simulación:</text>
+  <rect x="58" y="214" width="264" height="74" rx="8" fill="#FFFFFF" stroke="#C9D3E3"/>
+  <text x="70" y="236" class="mono">tt_um_femto_cocotb.v</text>
+  <text x="70" y="253" class="small">envoltura: pines y señales internas</text>
+  <text x="70" y="275" class="mono">femto_UN/src/*.v  (RTL)</text>
+  <text x="58" y="314" class="arrow">        ↓</text>
+  <rect x="58" y="322" width="264" height="34" rx="8" fill="#FFFFFF" stroke="#C9D3E3"/>
+  <text x="70" y="344" class="monob">sim.vvp</text>
+  <text x="58" y="385" class="small">El procesador no se modifica.</text>
+
+  <!-- ================= 2. CARGA ================= -->
+  <rect x="380" y="105" width="300" height="300" rx="14" fill="#F2F4F8" stroke="#10213A" stroke-width="2"/>
+  <path d="M380 119 Q380 105 394 105 H666 Q680 105 680 119 V150 H380 Z" fill="#10213A"/>
+  <text x="398" y="134" class="label" fill="#9FB3CC">2 · CARGA</text>
+  <text x="490" y="135" class="head">vvp + VPI</text>
+  <text x="398" y="180" class="text">vvp arranca la simulación y</text>
+  <text x="398" y="199" class="text">carga la biblioteca de cocotb:</text>
+  <rect x="398" y="214" width="264" height="34" rx="8" fill="#FFFFFF" stroke="#C9D3E3"/>
+  <text x="410" y="236" class="mono">-m libcocotbvpi_icarus</text>
+  <text x="398" y="276" class="text">cocotb abre Python, importa</text>
+  <rect x="398" y="288" width="264" height="34" rx="8" fill="#FFFFFF" stroke="#C9D3E3"/>
+  <text x="410" y="310" class="mono">test_tt_um_femto.py</text>
+  <text x="398" y="350" class="text">y busca las funciones con</text>
+  <text x="398" y="372" class="monob">@cocotb.test()</text>
+
+  <!-- ================= 3. EJECUTA ================= -->
+  <rect x="720" y="105" width="300" height="300" rx="14" fill="#EEF6F1" stroke="#1F7A55" stroke-width="2"/>
+  <path d="M720 119 Q720 105 734 105 H1006 Q1020 105 1020 119 V150 H720 Z" fill="#1F7A55"/>
+  <text x="738" y="134" class="label" fill="#CFEADB">3 · EJECUTA</text>
+  <text x="840" y="135" class="head">cada prueba ↻</text>
+  <text x="738" y="178" class="h3">1. Arma el programa</text>
+  <text x="738" y="196" class="small">ensamblador RV32I en Python</text>
+  <text x="738" y="222" class="h3">2. start()</text>
+  <text x="738" y="240" class="small">reloj de 24 MHz, flash, RAM, UART y</text>
+  <text x="738" y="256" class="small">vigilante del bus con start_soon; reset</text>
+  <text x="738" y="282" class="h3">3. run_until(fin)</text>
+  <text x="738" y="300" class="small">deja correr el procesador hasta el final</text>
+  <text x="738" y="316" class="small">del programa (con un máximo de ciclos)</text>
+  <text x="738" y="342" class="h3">4. assert</text>
+  <text x="738" y="360" class="small">compara registros, RAM y lo recibido</text>
+  <text x="738" y="376" class="small">por la UART con lo esperado</text>
+
+  <!-- ================= 4. RESULTADO ================= -->
+  <rect x="1060" y="105" width="300" height="300" rx="14" fill="#FFF5EC" stroke="#D9702A" stroke-width="2"/>
+  <path d="M1060 119 Q1060 105 1074 105 H1346 Q1360 105 1360 119 V150 H1060 Z" fill="#D9702A"/>
+  <text x="1078" y="134" class="label" fill="#FFE2CC">4 · RESULTADO</text>
+  <text x="1192" y="135" class="head">PASS / FAIL</text>
+  <rect x="1078" y="166" width="264" height="96" rx="8" fill="#10213A"/>
+  <text x="1090" y="190" class="pass" style="fill:#7EE2A8">** test_hello_world  PASS</text>
+  <text x="1090" y="210" class="pass" style="fill:#7EE2A8">** test_ram          PASS</text>
+  <text x="1090" y="230" class="pass" style="fill:#7EE2A8">** ...</text>
+  <text x="1090" y="250" class="pass" style="fill:#FFFFFF">TESTS=10 PASS=10 FAIL=0</text>
+  <text x="1078" y="292" class="mono">results.xml</text>
+  <text x="1078" y="309" class="small">el veredicto de cada prueba</text>
+  <text x="1078" y="339" class="mono">tt_um_femto_cocotb.vcd</text>
+  <text x="1078" y="356" class="small">las ondas de todas las pruebas,</text>
+  <text x="1078" y="372" class="small">se abren con make ver_cocotb</text>
+
+  <!-- flechas entre pasos -->
+  <line x1="342" y1="255" x2="376" y2="255" stroke="#10213A" stroke-width="3" marker-end="url(#an)"/>
+  <line x1="682" y1="255" x2="716" y2="255" stroke="#10213A" stroke-width="3" marker-end="url(#an)"/>
+  <line x1="1022" y1="255" x2="1056" y2="255" stroke="#10213A" stroke-width="3" marker-end="url(#an)"/>
+
+  <!-- ================= POR TURNOS ================= -->
+  <text x="40" y="460" class="h3" style="font-size:20px">Durante el paso 3, Python y el simulador trabajan por turnos</text>
+  <text x="40" y="486" class="subtitle">Como en un examen: Python pregunta, el simulador responde y cocotb lleva los mensajes</text>
+
+  <rect x="40" y="510" width="360" height="230" rx="14" fill="#EEF6F1" stroke="#1F7A55" stroke-width="2"/>
+  <text x="60" y="542" class="h3">Python</text>
+  <text x="60" y="562" class="small">test_tt_um_femto.py</text>
+  <text x="60" y="594" class="text">Las pruebas y los modelos de los</text>
+  <text x="60" y="613" class="text">vecinos: SpiFlash, SpiRam, Uart.</text>
+  <text x="60" y="643" class="text">Cada modelo es una corrutina que</text>
+  <text x="60" y="662" class="text">espera un evento (await), responde</text>
+  <text x="60" y="681" class="text">y vuelve a esperar.</text>
+  <text x="60" y="714" class="mono">await FallingEdge(dut.clk)</text>
+
+  <rect x="520" y="510" width="360" height="230" rx="14" fill="#F2F4F8" stroke="#10213A" stroke-width="2"/>
+  <text x="540" y="542" class="h3">cocotb (VPI)</text>
+  <text x="540" y="562" class="small">el puente</text>
+  <text x="540" y="594" class="text">Lleva los mensajes entre Python y</text>
+  <text x="540" y="613" class="text">el simulador. Nunca cambia el</text>
+  <text x="540" y="632" class="text">circuito: solo lee y escribe señales.</text>
+  <text x="540" y="672" class="mono">dut.spi_miso.value = 1</text>
+  <text x="540" y="694" class="mono">dut.uart_tx.value</text>
+
+  <rect x="1000" y="510" width="360" height="230" rx="14" fill="#FFF5EC" stroke="#D9702A" stroke-width="2"/>
+  <text x="1020" y="542" class="h3">Icarus Verilog</text>
+  <text x="1020" y="562" class="small">el simulador</text>
+  <text x="1020" y="594" class="text">Hace funcionar el procesador ciclo</text>
+  <text x="1020" y="613" class="text">a ciclo (CPU, MappedSPIBus, UART)</text>
+  <text x="1020" y="632" class="text">y guarda las ondas en el VCD.</text>
+  <text x="1020" y="672" class="text">Avanza el tiempo mientras Python</text>
+  <text x="1020" y="691" class="text">espera, y se detiene cuando llega</text>
+  <text x="1020" y="710" class="text">el evento que Python pidió.</text>
+
+  <line x1="402" y1="590" x2="516" y2="590" stroke="#1F7A55" stroke-width="2.5" marker-end="url(#ag)"/>
+  <text x="408" y="580" class="small">espera / escribe</text>
+  <line x1="516" y1="660" x2="402" y2="660" stroke="#1F7A55" stroke-width="2.5" marker-end="url(#ag)"/>
+  <text x="414" y="680" class="small">despierta / lee</text>
+  <line x1="882" y1="590" x2="996" y2="590" stroke="#D9702A" stroke-width="2.5" marker-end="url(#ao)"/>
+  <text x="890" y="580" class="small">pide el evento</text>
+  <line x1="996" y1="660" x2="882" y2="660" stroke="#D9702A" stroke-width="2.5" marker-end="url(#ao)"/>
+  <text x="890" y="680" class="small">el evento llegó</text>
+
+  <text x="40" y="780" class="small">Basado en la presentación "cocotb: pruebas automáticas de hardware con Python" (VLSI, UNAL Manizales, diciembre de 2026).</text>
+</svg>

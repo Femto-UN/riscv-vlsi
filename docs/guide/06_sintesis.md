@@ -41,21 +41,20 @@ make
 ```
 
 ```text
-   Number of cells:                 24
-     $_ANDNOT_                       3
-     $_NAND_                         3
-     $_NOT_                          1
-     $_OR_                           2
-     $_SDFFE_PP0P_                   8
-     $_XNOR_                         3
-     $_XOR_                          4
+       22 cells
+        5   $_AND_
+        1   $_NAND_
+        1   $_NOT_
+        8   $_SDFFE_PP0P_
+        1   $_XNOR_
+        6   $_XOR_
 ```
 
 ![Síntesis genérica del contador](img/cap06/01_generica.png)
 
-Son las celdas genéricas de Yosys: 8 flip-flops (uno por bit de la cuenta) y 16 compuertas que calculan `count + 1`. El nombre `$_SDFFE_PP0P_` describe el flip-flop: `DFF` con reset **S**íncrono y habilitación (**E**nable); `PP0P` quiere decir reloj por flanco de subida, reset activo en 1, reset a 0 y enable activo en 1. Es justo lo que pide el `always` de `contador.v`.
+Son las celdas genéricas de Yosys: 8 flip-flops (uno por bit de la cuenta) y 14 compuertas que calculan `count + 1`. El nombre `$_SDFFE_PP0P_` describe el flip-flop: `DFF` con reset **S**íncrono y habilitación (**E**nable); `PP0P` quiere decir reloj por flanco de subida, reset activo en 1, reset a 0 y enable activo en 1. Es justo lo que pide el `always` de `contador.v`.
 
-El netlist queda en la carpeta de salidas (la ruta la muestra `make`). Se puede leer como Verilog:
+El netlist queda en la carpeta de salidas (la ruta la muestra `make`). Se puede leer como Verilog; un fragmento (los nombres internos `_00_`, `_09_` cambian con la versión de Yosys):
 
 ```verilog
 assign _09_[1] = count[1] ^ count[0];         // el bit 1 cambia cuando el bit 0 es 1
@@ -138,12 +137,26 @@ grep sky130_fd_sc_hd__ /tmp/riscv-vlsi/vlsi/tinytapeout/sintesis_area.txt | sort
 
 En Ubuntu la carpeta puede ser `/dev/shm/riscv-vlsi/...`: la ruta exacta la muestra `make sintesis`.
 
+```text
+      993 2.98E+04   sky130_fd_sc_hd__edfxtp_1
+      888 4.44E+03   sky130_fd_sc_hd__o21ai_0
+      825  3096.72   sky130_fd_sc_hd__nor2_1
+      746  2.8E+03   sky130_fd_sc_hd__nand2_1
+      742 3.71E+03   sky130_fd_sc_hd__a21oi_1
+      544 1.09E+04   sky130_fd_sc_hd__dfxtp_1
+      225   844.56   sky130_fd_sc_hd__clkinv_1
+      223 5.02E+03   sky130_fd_sc_hd__mux4_2
+      ...
+```
+
 | Celda | Cantidad | Para qué |
 |---|---|---|
-| `edfxtp_1` | 993 | Flip-flops **con habilitación** (*enable*): casi todos son el **banco de registros**, 31 registros de 32 bits que solo cambian cuando se escriben |
+| `edfxtp_1` | 993 | Flip-flops **con habilitación** (*enable*): casi todos son el **banco de registros**: 31 registros × 32 bits = 992 (`x0` siempre vale 0 y no se guarda). Ocupan 29 800 µm², el 40 % del procesador |
 | `dfxtp_1` | 544 | Los demás flip-flops: PC, instrucción, estado, registros del bus SPI y de la UART |
-| `nand2_1` | 746 | La compuerta más usada: lógica de la ALU, los multiplexores, la decodificación |
-| `a21oi_1`, `o21ai_0`, `nor2_1`... | cientos | Lógica combinacional |
+| `o21ai_0`, `nor2_1`, `nand2_1`, `a21oi_1` | 740–890 cada una | Lógica combinacional: la ALU, la decodificación de instrucciones, el control |
+| `mux4_2` | 223 | Multiplexores de 4 entradas: eligen qué registro se lee del banco |
+
+El reporte también dice `of which used for sequential elements: 40709 (54.30%)`: más de la mitad del área son flip-flops.
 
 > **La versión de Yosys cuenta.** Con Yosys 0.33 (el de `apt` en algunas distribuciones) la misma síntesis da unas 10 300 celdas y 78 000 µm²: esa versión no sabe usar la celda `edfxtp_1` y arma cada flip-flop con habilitación con un `dfxtp_1` y un multiplexor delante. Los flip-flops son los mismos (unos 1 540); cambia la lógica alrededor. Por eso los números de la guía son aproximados.
 
@@ -216,12 +229,15 @@ make sky130 ANCHO=16
 
 Comparar con el de 8 bits:
 
-| Ancho | Celdas | Flip-flops (`dfxtp_1`) | Área |
-|---|---|---|---|
-| 8 bits | 30 | 8 | ~289 µm² |
-| 16 bits | 60 | 16 | ~573 µm² |
+Completar la tabla con lo que dice el reporte:
 
-El área casi se duplica: los flip-flops crecen con el ancho y el sumador también. ¿Cuántas celdas tendría uno de 32 bits? Comprobarlo con `make sky130 ANCHO=32`.
+| Ancho | Celdas | Flip-flops (`dfxtp_1`) | Área (µm²) |
+|---|---|---|---|
+| 8 bits | 28 | 8 | 284 |
+| 16 bits | | | |
+| 32 bits | | | |
+
+¿El área crece en proporción al número de bits? Comparar cuánto crecen los flip-flops (uno por bit) y cuánto el resto de las celdas, que forman el sumador. (La fila de 8 bits es con Yosys 0.71; con otra versión los números cambian un poco.)
 
 ---
 

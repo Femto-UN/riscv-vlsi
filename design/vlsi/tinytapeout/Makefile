@@ -78,7 +78,7 @@ sintesis: $(LIB)
 		insbuf -buf sky130_fd_sc_hd__buf_2 A X; \
 		tee -o $(OUT)/sintesis_area.txt stat -liberty $(LIB); \
 		write_verilog -noattr -noexpr -nohex -nodec -defparam $(OUT)/$(TOP)_sky.v"
-	@grep -E "Chip area|Number of cells" $(OUT)/sintesis_area.txt
+	@grep -E "cells|Chip area|sequential" $(OUT)/sintesis_area.txt
 	@echo "Netlist: $(OUT)/$(TOP)_sky.v   Reporte: $(OUT)/sintesis_area.txt"
 
 sim_post: sintesis

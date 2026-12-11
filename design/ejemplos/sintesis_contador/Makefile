@@ -24,7 +24,7 @@ generica:
 		synth -top $(TOP); \
 		tee -o $(OUT)/generica.txt stat; \
 		write_verilog -noattr $(OUT)/$(TOP)_generico.v"
-	@sed -n '/Number of cells/,/^$$/p' $(OUT)/generica.txt
+	@sed -n '/^=== /,$$p' $(OUT)/generica.txt
 	@echo "Netlist: $(OUT)/$(TOP)_generico.v"
 
 sky130: $(LIB)
@@ -38,7 +38,7 @@ sky130: $(LIB)
 		opt_clean; \
 		tee -o $(OUT)/sky130.txt stat -liberty $(LIB); \
 		write_verilog -noattr $(OUT)/$(TOP)_sky130.v"
-	@sed -n '/Number of cells/,/Chip area/p' $(OUT)/sky130.txt
+	@sed -n '/^=== /,$$p' $(OUT)/sky130.txt
 	@echo "Netlist: $(OUT)/$(TOP)_sky130.v"
 
 clean:

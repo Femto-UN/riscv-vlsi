@@ -79,14 +79,22 @@ make sky130
 La primera vez descarga la librería de celdas en `~/.cache/riscv-vlsi/` (13 MB). Si está instalado el entorno de Tiny Tapeout ([sección 1.8](01_instalacion.md#18-entorno-de-tiny-tapeout-gds)), usa la del PDK y no descarga nada.
 
 ```text
-   Number of cells:                 30
-     sky130_fd_sc_hd__a21oi_1        2
-     sky130_fd_sc_hd__and3_1         3
-     sky130_fd_sc_hd__dfxtp_1        8
-     sky130_fd_sc_hd__nand2_1        1
-     ...
-   Chip area for module '\contador': 289.027200
+       28  284.022 cells
+        6   30.029   sky130_fd_sc_hd__a21oi_1
+        1    8.758   sky130_fd_sc_hd__a311oi_1
+        2   12.512   sky130_fd_sc_hd__a31oi_1
+        2   12.512   sky130_fd_sc_hd__and3_1
+        2   17.517   sky130_fd_sc_hd__and4_1
+        8  160.154   sky130_fd_sc_hd__dfxtp_1
+        4   20.019   sky130_fd_sc_hd__nor3_1
+        2   15.014   sky130_fd_sc_hd__o21a_1
+        1    7.507   sky130_fd_sc_hd__o21bai_1
+
+   Chip area for module '\contador': 284.022400
+     of which used for sequential elements: 160.153600 (56.39%)
 ```
+
+Cada línea es: cantidad de celdas, área que ocupan (µm²) y tipo de celda. La primera fila es el total: 28 celdas y 284 µm².
 
 ![Síntesis del contador con las celdas de SkyWater](img/cap06/02_sky130.png)
 
@@ -101,7 +109,7 @@ Ahora cada celda es una compuerta real del chip. Los nombres dicen qué son:
 | `mux2_1` | Multiplexor de 2 entradas |
 | `clkinv_1` | Inversor |
 
-El número del final (`_1`, `_0`, `_2`...) es la **fuerza** de la celda: cuánta corriente puede entregar (más fuerza, más área). El área sale en µm²: el contador ocupa unos 289 µm², un cuadrado de 17 µm de lado.
+El número del final (`_1`, `_0`, `_2`...) es la **fuerza** de la celda: cuánta corriente puede entregar (más fuerza, más área). El contador ocupa unos 284 µm², un cuadrado de menos de 17 µm de lado, y más de la mitad es de los 8 flip-flops (*sequential elements*).
 
 ---
 
@@ -115,27 +123,29 @@ make sintesis
 ```
 
 ```text
-   Number of cells:              10328
-   Chip area for module '\tt_um_femto': 77842.156800
+     7089  7.5E+04 cells
+   Chip area for module '\tt_um_femto': 74975.657600
 Netlist: /tmp/riscv-vlsi/vlsi/tinytapeout/tt_um_femto_sky.v   Reporte: /tmp/.../sintesis_area.txt
 ```
 
 ![Síntesis del femto_UN](img/cap06/03_sintesis_femto.png)
 
-Los números exactos cambian un poco con la versión de Yosys. Unas 10 000 celdas y 78 000 µm² (0,078 mm²). Las más usadas:
+Unas 7 100 celdas y 75 000 µm² (0,075 mm²) con el Yosys del OSS CAD Suite. Las más usadas:
 
 ```bash
-sed -n '/Number of cells/,/Chip area/p' /tmp/riscv-vlsi/vlsi/tinytapeout/sintesis_area.txt | sort -k2 -n -r | head
+grep sky130_fd_sc_hd__ /tmp/riscv-vlsi/vlsi/tinytapeout/sintesis_area.txt | sort -n -r | head
 ```
 
 En Ubuntu la carpeta puede ser `/dev/shm/riscv-vlsi/...`: la ruta exacta la muestra `make sintesis`.
 
 | Celda | Cantidad | Para qué |
 |---|---|---|
-| `nand2_1` | ~3300 | La compuerta más usada: lógica de la ALU, los multiplexores, la decodificación |
-| `dfxtp_1` | ~1500 | Flip-flops. Unos 1000 son el **banco de registros**: 32 registros de 32 bits |
-| `a21oi_1`, `o21ai_0`, `nor2_1`... | cientos cada una | Lógica combinacional |
-| `mux2_1` | ~350 | Selección de datos (lectura del banco de registros, buses) |
+| `edfxtp_1` | 993 | Flip-flops **con habilitación** (*enable*): casi todos son el **banco de registros**, 31 registros de 32 bits que solo cambian cuando se escriben |
+| `dfxtp_1` | 544 | Los demás flip-flops: PC, instrucción, estado, registros del bus SPI y de la UART |
+| `nand2_1` | 746 | La compuerta más usada: lógica de la ALU, los multiplexores, la decodificación |
+| `a21oi_1`, `o21ai_0`, `nor2_1`... | cientos | Lógica combinacional |
+
+> **La versión de Yosys cuenta.** Con Yosys 0.33 (el de `apt` en algunas distribuciones) la misma síntesis da unas 10 300 celdas y 78 000 µm²: esa versión no sabe usar la celda `edfxtp_1` y arma cada flip-flop con habilitación con un `dfxtp_1` y un multiplexor delante. Los flip-flops son los mismos (unos 1 540); cambia la lógica alrededor. Por eso los números de la guía son aproximados.
 
 El banco de registros es la parte más grande del procesador: en el chip son flip-flops sueltos porque el diseño no usa macros de memoria (las versiones mejoradas del curso exploran OpenRAM para eso).
 
@@ -222,5 +232,6 @@ El área casi se duplica: los flip-flops crecen con el ancho y el sumador tambi�
 | `curl: (6) Could not resolve host` al sintetizar | No hay internet para descargar la librería. Conectarse y repetir; o indicar una que ya esté en el computador con `make sintesis LIB=<archivo .lib>`. |
 | `ERROR: Module ... is not part of the design` | Falta un archivo en `read_verilog` o el nombre del módulo de arriba está mal escrito. |
 | `make sim_post` termina con `TIMEOUT` o el texto sale con `x` | El netlist no se comporta como el RTL. Lo más común: un registro sin reset que en el netlist arranca en `x`. Revisar el reset de los registros del RTL. |
-| Los números de celdas y área no son exactamente los de la guía | Dependen de la versión de Yosys y ABC; deben estar cerca. |
+| Los números de celdas y área no son exactamente los de la guía | Dependen de la versión de Yosys y ABC (sección 6.4); deben estar cerca. |
+| El reporte no muestra la tabla de celdas o tiene otro formato | Las versiones nuevas de Yosys escriben `cantidad  área  celda`; las viejas, `Number of cells:` y `celda  cantidad`. Los Makefiles muestran el reporte completo en los dos casos. |
 | `make ver_post` no muestra las señales internas | Es lo esperado: en el netlist solo se guardan los pines del chip. |

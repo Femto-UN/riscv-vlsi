@@ -8,11 +8,11 @@ Cada objetivo `make ver...` abre GTKWave con las señales ya puestas (archivo `.
 
 | Comando | Resultado | Formas de onda |
 |---|---|---|
-| `make sim` | `Hello World` por la UART; termina en 102 190 ciclos | `make ver` |
+| `make sim` | `Hello World` por la UART; el testbench revisa el texto y termina en 97 003 ciclos | `make ver` |
 | `make cocotb` | 10/10 pruebas PASS | `make ver_cocotb` |
 | `make sintesis` | Netlist con celdas de SkyWater 130 nm: unas 10 100 celdas y 77 500 µm² | — |
-| `make sim_post` | El netlist sintetizado envía `Hello World` y termina en los mismos 102 190 ciclos que el RTL | `make ver_post` |
-| `make tt_um_femto` | Netlist post-layout del chip fabricado; termina en 98 446 ciclos (unos 9 min). La UART repite caracteres, que es el defecto conocido de la UART del chip fabricado. | `make ver_gl` |
+| `make sim_post` | El netlist sintetizado envía `Hello World` y termina en los mismos 97 003 ciclos que el RTL | `make ver_post` |
+| `make tt_um_femto` | Netlist post-layout del chip fabricado; termina en 95 313 ciclos (unos 9 min); aquí el testbench solo cuenta caracteres. La UART repite caracteres, que es el defecto conocido de la UART del chip fabricado. | `make ver_gl` |
 
 `make sintesis` y `make sim_post` necesitan el PDK de sky130 ([sección 1.8 de la guía](../docs/guide/01_instalacion.md#18-entorno-de-tiny-tapeout-gds)).
 

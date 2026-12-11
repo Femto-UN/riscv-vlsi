@@ -194,7 +194,7 @@ make ver
 `make sim` compila el procesador con Icarus Verilog, ejecuta el programa de la memoria flash y muestra lo que el procesador escribe por la UART. Termina con una línea como esta:
 
 ```text
-[tb_limite] OK: 24 caracteres, terminó en 102190 ciclos
+[tb_limite] OK: llegó "Hello World" (22 caracteres en total), terminó en 97003 ciclos
 ```
 
 ![Final de make sim](img/cap01/05_make_sim.png)

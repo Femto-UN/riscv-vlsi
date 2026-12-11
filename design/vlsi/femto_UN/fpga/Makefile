@@ -2,6 +2,7 @@
 #
 #   make bitstream_oss bitstream con el OSS CAD Suite (Yosys + nextpnr + gowin_pack), sin Gowin
 #   make prog_oss      carga ese bitstream en la FPGA (se pierde al apagar)
+#   make flash_oss     lo graba en la flash de configuración (queda al apagar)
 #   make bitstream     el mismo bitstream con Gowin EDA (gw_sh)
 #   make prog          carga el bitstream de Gowin
 #   make esp-firmware  genera esp32_flash_emu/firmware.h desde el programa de prueba
@@ -16,7 +17,7 @@ ESP     = $(CURDIR)/esp32_flash_emu
 ARDUINO ?= arduino-cli
 PORT    ?= /dev/ttyACM0
 
-.PHONY: bitstream prog bitstream_oss prog_oss esp-firmware esp-upload clean
+.PHONY: bitstream prog bitstream_oss prog_oss flash_oss esp-firmware esp-upload clean
 
 # ---------------------------------------------------------------- flujo abierto (OSS CAD Suite)
 # Igual al del LED blink (design/fpga_tang20k/led_blink): Yosys sintetiza para la
@@ -43,6 +44,9 @@ $(FS_OSS): $(OSS)/femto_tang20k_pnr.json
 
 prog_oss: $(FS_OSS)
 	openFPGALoader -b tangprimer20k -m $<
+
+flash_oss: $(FS_OSS)
+	openFPGALoader -b tangprimer20k -f $<
 
 # ---------------------------------------------------------------- Gowin EDA
 

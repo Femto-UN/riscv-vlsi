@@ -2,7 +2,8 @@
 
 Prueba en hardware del procesador mejorado, con bus SPI único e interrupciones, implementado en una FPGA Sipeed Tang Primer 20K Dock. Las memorias son externas: un ESP32-C6 emula la flash y la RAM es una FM25V02. La UART se lee con un adaptador FTDI.
 
-- **Diseño y fuentes:** [`design/vlsi/femto_UN/fpga/`](../../design/vlsi/femto_UN/fpga/), donde están el top, los pines, los scripts de Gowin, el emulador de flash y la tabla completa de conexiones.
+- **Diseño y fuentes:** [`design/vlsi/femto_UN/fpga/`](../../design/vlsi/femto_UN/fpga/), donde están el top, los pines, los scripts (OSS CAD Suite y Gowin), el emulador de flash y la tabla completa de conexiones.
+- **Paso a paso:** [capítulo 7 de la guía](../../docs/guide/07_fpga.md).
 - **Simulación previa del mismo programa:** prueba `test_programa_fpga`, explicada en el [capítulo 4 de la guía](../../docs/guide/04_cocotb.md).
 
 ## Montaje
@@ -33,7 +34,7 @@ Todo el bus SPI va por el PMOD0 del Dock. SCK, MOSI y MISO son comunes a las dos
 
 1. Generar el programa con la simulación (`make cocotb` en `design/vlsi/tinytapeout`), que deja `build/cocotb/programa_fpga.bin`, y convertirlo en `firmware.h` con `bin2h.py`.
 2. Cargar el emulador de flash en el ESP32-C6 (`esp32_flash_emu/`).
-3. Generar y cargar el bitstream desde `design/vlsi/femto_UN/fpga/` con `make bitstream` y `make prog`.
+3. Generar y cargar el bitstream desde `design/vlsi/femto_UN/fpga/` con `make bitstream` y `make prog` (Gowin, como se hizo esta prueba) o con `make bitstream_oss` y `make prog_oss` (OSS CAD Suite).
 4. Abrir la UART con `minicom -b 115200 -D /dev/ttyUSB0`.
 5. Presionar S0 para reiniciar y S1 para generar interrupciones.
 

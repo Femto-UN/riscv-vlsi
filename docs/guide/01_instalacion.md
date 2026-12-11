@@ -315,13 +315,13 @@ En `design/femto_UN_fabricated/verification/firmware` el prefijo lleva el guion 
 
 ## 1.7 Herramientas adicionales
 
-Estas herramientas solo se necesitan para partes específicas del flujo.
+Estas herramientas son **opcionales**: no hacen falta para simular, compilar firmware ni cargar el LED blink. Se instalan solo al llegar a la parte del flujo que las usa (se probaron en Fedora, ver el [anexo](anexo_fedora.md)).
 
 ### Gowin EDA (implementación en la Tang Primer 20K)
 
 El ejemplo `design/fpga_tang20k/led_blink` se implementa solo con el OSS CAD Suite. El femto_UN completo en la FPGA (`design/vlsi/femto_UN/fpga`, `make bitstream`) usa `gw_sh`, la herramienta de línea de comandos de Gowin EDA, que hay que instalar aparte.
 
-1. Descargar **Gowin EDA Education** para Linux desde el sitio de Gowin (`gowinsemi.com`, sección de descargas de Gowin EDA). La edición Education no necesita licencia.
+1. Descargar **Gowin EDA Education** para Linux desde [gowinsemi.com](https://www.gowinsemi.com/en/support/download_eda/), pestaña *Software for Linux*. Hay que crear una cuenta gratuita e iniciar sesión; la edición Education no necesita licencia.
 2. Descomprimir en la carpeta personal (el nombre del archivo cambia con la versión):
 
    ```bash
@@ -442,6 +442,10 @@ WSL no ve los USB del computador por defecto; se usa **usbipd-win**.
 
    Dejar esa ventana abierta: mientras lo esté, la placa pasa sola a WSL cada vez que se conecta.
 
+   Resultado esperado: `usbipd list` muestra la placa como *USB Serial Converter A, USB Serial Converter B* (`0403:6010`) en estado `Shared`, y el `attach` termina con `Device ... is now attached`:
+
+   ![usbipd list y attach en PowerShell](img/cap01/11_usbipd.png)
+
 Si `--hardware-id` no funciona en la versión de usbipd instalada, se usa el `BUSID` de la placa: `usbipd list` muestra los dispositivos (el que aparece al conectar la placa es la Tang, que se ve como *USB Serial Converter A/B*), y luego `usbipd bind --busid <BUSID>` y `usbipd attach --wsl --busid <BUSID> --auto-attach`. El `BUSID` cambia si se usa otro puerto USB.
 
 Mientras la placa está conectada a WSL, Windows no la puede usar. Para devolverla: `usbipd detach --hardware-id 0403:6010`. El mismo procedimiento sirve para el adaptador USB-UART (FTDI) y el ESP32-C6, cada uno con su propio identificador.
@@ -467,7 +471,15 @@ make detect   # debe mostrar GW2A(R)-18(C)
 make prog     # sintetiza, enruta, genera build/blink.fs y lo carga en la FPGA
 ```
 
-Los 6 LEDs del Dock deben empezar a parpadear, cada uno a la mitad de la velocidad del anterior. La carga en SRAM se borra al apagar la placa; `make flash` la deja permanente. El [README del ejemplo](../../design/fpga_tang20k/led_blink/README.md) explica el diseño y cómo usar la carpeta como plantilla.
+Al final, openFPGALoader muestra `Load SRAM: [====] 100.00%` y `DONE`. Los avisos `UserWarning: Numpy is not available, performance will be degraded` (también `Msgspec` y `fastcrc`) salen de `gowin_pack` y no afectan el bitstream.
+
+![make prog: carga del LED blink](img/cap01/12_led_blink.png)
+
+Los 6 LEDs del Dock deben empezar a parpadear, cada uno a la mitad de la velocidad del anterior.
+
+![LEDs del Dock parpadeando con el LED blink](img/cap01/13_placa.jpg)
+
+La carga en SRAM se borra al apagar la placa; `make flash` la deja permanente. El [README del ejemplo](../../design/fpga_tang20k/led_blink/README.md) explica el diseño y cómo usar la carpeta como plantilla.
 
 ---
 

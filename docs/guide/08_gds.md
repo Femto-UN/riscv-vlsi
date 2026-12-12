@@ -90,7 +90,7 @@ cd ~/riscv-vlsi/design/vlsi/tinytapeout
 make tt_um_femto
 ```
 
-El objetivo compila el netlist con los modelos de las celdas de sky130 (`USE_POWER_PINS`, `FUNCTIONAL`, `UNIT_DELAY`) y tarda unos 9 minutos. Termina sola en unos 98 000 ciclos; las formas de onda se abren con `make ver`. La UART repite caracteres: es el defecto conocido de la UART del chip fabricado, que la versión mejorada corrige (ver [`design/RESULTADOS_SIMULACION.md`](../../design/RESULTADOS_SIMULACION.md)).
+El objetivo compila el netlist con los modelos de las celdas de sky130 (`USE_POWER_PINS`, `FUNCTIONAL`, `UNIT_DELAY`) y tarda unos 9 minutos. Termina sola en unos 95 000 ciclos; las formas de onda se abren con `make ver_gl`. La UART repite caracteres: es el defecto conocido de la UART del chip fabricado, que la versión mejorada corrige (ver [`design/RESULTADOS_SIMULACION.md`](../../design/RESULTADOS_SIMULACION.md)).
 
 **Netlist de otro proyecto.** Desde la carpeta `test` del proyecto, después del `--harden`:
 

@@ -384,7 +384,7 @@ docker run --rm hello-world
 
 Debe imprimir `Hello from Docker!` sin pedir `sudo`.
 
-> En WSL, Docker funciona porque Ubuntu 24.04 trae `systemd` activado. Si `docker run` responde que no encuentra el servicio, ejecutar `sudo systemctl enable --now docker`.
+> En WSL, Docker funciona porque Ubuntu 24.04 y 26.04 traen `systemd` activado (`ps -p 1 -o comm=` debe responder `systemd`). Si `docker run` responde que no encuentra el servicio, ejecutar `sudo systemctl enable --now docker`.
 
 ### Entorno del chip fabricado (TTSKY25b)
 
@@ -396,7 +396,13 @@ cd ~/riscv-vlsi/design/vlsi/Docs
 ./create_SDK_TinyTapeOut.sh docker setup   # prepara el entorno
 ```
 
-Si el script instala Docker, pide cerrar la sesión y volver a ejecutar el mismo comando. El primer `setup` descarga el PDK y la imagen de LibreLane (varios GB) y puede tardar bastante.
+El `setup` hace tres cosas:
+
+1. Clona el proyecto del chip y `tt-support-tools` en las versiones fijadas.
+2. Crea un entorno de Python con las herramientas de Tiny Tapeout y LibreLane 2.4.2. Esas versiones son de 2025 y no se instalan con Python 3.13 o más nuevo (Ubuntu 26.04 trae 3.14): en ese caso el script instala solo un **Python 3.12** en el usuario con `uv`, sin `sudo`, y lo usa para el entorno.
+3. Si no está Docker, lo instala desde el repositorio oficial y **se detiene** con `ERROR: Docker was installed ... Log out and back in, then rerun this script`. Es lo esperado: en WSL, ejecutar `wsl --shutdown` en PowerShell, abrir Ubuntu, comprobar `docker run --rm hello-world` y volver a correr el mismo `setup`.
+
+Termina con `==> SDK setup complete`. El PDK y la imagen de Docker de LibreLane (varios GB) se descargan después, la primera vez que se genera el GDS (capítulo 8).
 
 ### Paquetes para la imagen del layout
 

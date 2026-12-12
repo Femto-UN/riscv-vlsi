@@ -21,6 +21,8 @@
 #   TT_SDK_ROOT=/path       SDK destination (default: ~/ttsky25b-sdk/<mode>)
 #   TT_PROJECT_DIR=/path    use an existing Tiny Tapeout project checkout
 #   TT_INSTALL_DEPS=0       do not install missing OS packages/Docker/Nix
+#   TT_PYTHON=/path/python  Python used for the virtual environment (default: python3,
+#                           or Python 3.12 from uv when python3 is 3.13 or newer)
 #
 # Supported host for automatic installation: Ubuntu or Debian x86_64 Linux.
 
@@ -233,9 +235,38 @@ prepare_project() {
     fi
 }
 
+# The pinned 2025 tools (klayout 0.29, gdstk 0.9.60, LibreLane 2.4.2) have no wheels for
+# Python 3.13+, and building them from source fails (e.g. Ubuntu 26.04 ships Python 3.14).
+# In that case a Python 3.12 is installed with uv (user-level, no sudo). TT_PYTHON overrides.
+select_python() {
+    if [[ -n "${TT_PYTHON:-}" ]]; then
+        printf '%s' "$TT_PYTHON"
+        return
+    fi
+    if python3 -c 'import sys; sys.exit(0 if sys.version_info < (3, 13) else 1)'; then
+        printf 'python3'
+        return
+    fi
+    log "$(python3 -V) is too new for the pinned tools; installing Python 3.12 with uv" >&2
+    export PATH="$HOME/.local/bin:$PATH"
+    if ! command -v uv >/dev/null; then
+        curl -LsSf https://astral.sh/uv/install.sh | sh >&2
+    fi
+    uv python install 3.12 >&2
+    uv python find 3.12
+}
+
 prepare_python() {
-    log "Creating Python virtual environment"
-    python3 -m venv "$VENV_DIR"
+    local python_bin
+    python_bin="$(select_python)"
+    log "Creating Python virtual environment with $("$python_bin" -V)"
+    # A venv left by a failed run with another Python version is recreated
+    if [[ -x "$VENV_DIR/bin/python" ]] && \
+       [[ "$("$VENV_DIR/bin/python" -c 'import sys; print(sys.version_info[:2])')" != \
+          "$("$python_bin" -c 'import sys; print(sys.version_info[:2])')" ]]; then
+        rm -rf "$VENV_DIR"
+    fi
+    "$python_bin" -m venv "$VENV_DIR"
     # shellcheck disable=SC1091
     source "$VENV_DIR/bin/activate"
     python -m pip install --upgrade pip wheel

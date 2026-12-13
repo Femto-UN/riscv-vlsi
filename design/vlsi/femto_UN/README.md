@@ -45,4 +45,4 @@ La entrada de IRQ se sincroniza con el reloj del sistema y el núcleo la atiende
 ## Limitaciones
 
 - El chip fabricado (TTSKY25b) y la placa tester mantienen la arquitectura de dos buses. El bus único corresponde a la siguiente versión del procesador.
-- La prueba en hardware (Tang Primer 20K con ESP32-C6 como flash, FM25V02 como RAM y UART por FTDI) se documenta por separado.
+- La prueba en hardware (Tang Primer 20K con la flash y la RAM FM25V02 de la placa tester y UART por FTDI) está en [`hardware_tests/fpga_tang20k_v2/`](../../../hardware_tests/fpga_tang20k_v2/).

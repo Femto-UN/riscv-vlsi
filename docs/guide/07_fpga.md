@@ -68,7 +68,7 @@ prog:                        openFPGALoader -b tangprimer20k -m $<
 | **PLL** (`rPLL`) | La placa tiene un reloj de 27 MHz; el PLL lo convierte en 24 MHz, el mismo de la simulación con cocotb. Con 24 MHz la UART trabaja a 115 200 baudios |
 | **Reset** | Al configurar la FPGA y con el botón S0. Un contador hace que el reset dure unos 22 ms después de soltar el botón, así los rebotes del botón dan un solo reset |
 | **IRQ** | El botón S1, con antirrebote (~11 ms): cada pulsación da una sola interrupción |
-| **Bus SPI** | SCK, MOSI y MISO para la flash y la RAM externas, con un chip select para cada una. `SPI_DIV = 400` lo baja a 30 kHz porque la flash es un ESP32 que la emula por software |
+| **Bus SPI** | SCK, MOSI y MISO para la flash y la RAM externas, con un chip select para cada una. `SPI_DIV = 400` lo baja a 30 kHz para que también funcione con un ESP32 que emula la flash por software |
 | **LEDs** | 0: LED del procesador · 1: latido · 2: acceso a la RAM · 3: acceso a la flash |
 
 Los pines están en [`tang20k.cst`](../../design/vlsi/femto_UN/fpga/tang20k.cst): el bus y la UART van por el conector PMOD0 del Dock, los botones son S0 y S1, y los LEDs, los cuatro del Dock.
@@ -148,14 +148,16 @@ Para que el procesador corra un programa hacen falta sus memorias externas y una
 
 | Elemento | Papel |
 |---|---|
-| ESP32-C6 | Emula la flash SPI: guarda el programa y lo entrega con el comando `03h` |
+| Flash SPI | Guarda el programa y lo entrega con el comando `03h`. Puede ser la ZD25WQ16B de la placa femto_UN tester o, **si no se cuenta con una flash**, un ESP32-C6 que la emula por software |
 | FM25V02 | La RAM SPI de 32 KiB, la misma del chip y de la simulación |
 | Adaptador FTDI | La UART a 115 200 baudios hacia el computador |
 
-La tabla de conexiones (pines del PMOD0, del ESP32 y de la RAM) y los detalles del montaje están en el [README de la carpeta](../../design/vlsi/femto_UN/fpga/README.md). Los pasos:
+La tabla de conexiones (pines del PMOD0, de la placa tester, del ESP32 y de la RAM) y los detalles del montaje están en el [README de la carpeta](../../design/vlsi/femto_UN/fpga/README.md). Los pasos:
 
-1. **El programa:** lo genera la prueba 10 de cocotb ([capítulo 4](04_cocotb.md)): `make cocotb` en `design/vlsi/tinytapeout` deja `build/cocotb/programa_fpga.bin`. `esp32_flash_emu/firmware.h` ya trae ese mismo programa; `make esp-firmware` lo vuelve a generar.
-2. **El ESP32:** `make esp-upload` compila y carga el emulador de flash (necesita `arduino-cli`, sección 1.7). Al pasar el ESP32 a WSL, se hace con `usbipd` como la Tang, con su propio identificador.
+1. **El programa:** lo genera la prueba 10 de cocotb ([capítulo 4](04_cocotb.md)): `make cocotb` en `design/vlsi/tinytapeout` deja `build/cocotb/programa_fpga.bin`.
+2. **La flash**, según el montaje:
+   - **Flash de la placa tester:** con un programador CH341A en el conector J5 de la placa, `make flash` rellena el programa hasta 2 MB y lo graba con flashrom.
+   - **ESP32-C6:** `make esp-upload` compila y carga el emulador de flash (necesita `arduino-cli`, sección 1.7). `esp32_flash_emu/firmware.h` ya trae el programa; `make esp-firmware` lo vuelve a generar. En WSL, el ESP32 se pasa con `usbipd` como la Tang, con su propio identificador.
 3. **La FPGA:** `make bitstream_oss` y `make prog_oss`.
 4. **La terminal:** `minicom -b 115200 -D /dev/ttyUSB0` y presionar S0.
 
@@ -195,5 +197,5 @@ Gowin genera reportes más detallados de ocupación, tiempos y pines (los de [`r
 | `make bitstream_oss` parece colgado | El *place & route* tarda unos minutos; el avance se ve en `build_oss/nextpnr.log`. |
 | `Max frequency ... FAIL at 24.00 MHz` | El diseño no alcanza el reloj pedido: revisar el camino más lento en el reporte de nextpnr o bajar la frecuencia del PLL. |
 | El LED 1 no parpadea después de cargar | El diseño no está corriendo: volver a cargar con `make prog_oss` y revisar que la carga termine en `DONE`. |
-| No sale nada por la UART con el montaje completo | Revisar que el LED 3 parpadee (el procesador lee la flash) y que el ESP32 tenga el programa (su monitor serie muestra `Primeros bytes: 13 00 00 00`). Presionar S0 después de abrir `minicom`. |
+| No sale nada por la UART con el montaje completo | Revisar que el LED 3 parpadee (el procesador lee la flash) y que la flash tenga el programa: con flashrom, `sudo flashrom -p ch341a_spi -r leida.bin` y los primeros bytes deben ser `13 00 00 00`; con el ESP32, su monitor serie muestra `Primeros bytes: 13 00 00 00`. Presionar S0 después de abrir `minicom`. |
 | `UserWarning: Numpy is not available` | Aviso de `gowin_pack`; no afecta el bitstream. |

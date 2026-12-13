@@ -10,7 +10,7 @@ IO_PORT "btn_rst_n" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 IO_LOC  "btn_irq_n" T3;
 IO_PORT "btn_irq_n" IO_TYPE=LVCMOS15 PULL_MODE=UP;
 
-// Bus SPI compartido por el ESP32-C6 (flash) y la FM25V02 (RAM).
+// Bus SPI compartido por la flash (ZD25WQ16B o ESP32-C6) y la FM25V02 (RAM).
 // DRIVE=4 (4 mA): flancos más suaves, menos rebotes en los cables largos.
 IO_LOC  "ram_cs_n"   T6;
 IO_PORT "ram_cs_n"   IO_TYPE=LVCMOS33 DRIVE=4;

@@ -116,7 +116,11 @@ check_host() {
     source /etc/os-release
     case "${ID:-}" in
         ubuntu|debian) ;;
-        *) die "automatic dependency installation supports Ubuntu/Debian; set TT_INSTALL_DEPS=0 after installing dependencies manually" ;;
+        *)
+            if [[ "$INSTALL_DEPS" == "1" ]]; then
+                die "automatic dependency installation supports Ubuntu/Debian; set TT_INSTALL_DEPS=0 after installing dependencies manually"
+            fi
+            ;;
     esac
 }
 

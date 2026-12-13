@@ -5,14 +5,14 @@
 // Reset: al configurar la FPGA y con el botón S0 (sin rebotes: el reset termina ~22 ms
 //        después de soltar el botón).
 // IRQ:   botón S1, con antirrebote (~10 ms).
-// Bus SPI único (SCK, MOSI, MISO) para la flash (ESP32-C6) y la RAM (FM25V02),
+// Bus SPI único (SCK, MOSI, MISO) para la flash (ZD25WQ16B o ESP32-C6) y la RAM (FM25V02),
 // con un chip select para cada una. SCK = 24 MHz / (2*SPI_DIV).
 // UART 115200 8N1 por el FTDI y por el USB del Dock.
 // LEDs del Dock (activos en bajo): 0 LED del femto, 1 latido, 2 acceso a la RAM,
 // 3 acceso a la flash.
 
 module top_tang20k #(
-    parameter SPI_DIV  = 400,      // SCK = 30 kHz, velocidad que alcanza el ESP32-C6
+    parameter SPI_DIV  = 400,      // SCK = 30 kHz, velocidad que alcanza el ESP32-C6 (sirve también con la flash)
     parameter CS_WAIT  = 6,        // ~100 µs con CS quieto antes y después de cada trama
     parameter POR_BITS = 20,       // reset al encender: 2^(POR_BITS-1) ciclos (~22 ms)
     parameter DEB_BITS = 18        // antirrebote de S1: 2^DEB_BITS ciclos (~11 ms)
@@ -29,7 +29,7 @@ module top_tang20k #(
     output wire       spi_sck,     // bus SPI compartido
     output wire       spi_mosi,
     input  wire       spi_miso,
-    output wire       flash_cs_n,  // ESP32-C6
+    output wire       flash_cs_n,  // flash ZD25WQ16B o ESP32-C6
     output wire       ram_cs_n,    // FM25V02
 
     output wire [3:0] led_n

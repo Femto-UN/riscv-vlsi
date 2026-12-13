@@ -1,126 +1,53 @@
 # Anexo: instalación en Fedora
 
-Entorno usado en las pruebas del repositorio en **Fedora Linux 44**, con las particularidades de esa distribución (Gowin EDA, celdas de simulación de ECP5, compilador RISC-V). Para Windows (WSL), Ubuntu y Debian, ver el [capítulo 1](01_instalacion.md).
+El [capítulo 1](01_instalacion.md) está escrito para Windows (WSL), Ubuntu y Debian. En **Fedora Linux 44** los pasos son los mismos; este anexo indica solo lo que cambia: los paquetes se instalan con `dnf`, la placa se conecta directo por USB (sin `usbipd`) y Gowin EDA necesita un ajuste de bibliotecas.
 
-**Sistema operativo:** Fedora Linux 44
-**Editor:** VS Code
+## Resumen
 
-## Resumen de herramientas
+| Sección del capítulo 1 | En Fedora |
+|---|---|
+| 1.2 Paquetes base | `dnf` en lugar de `apt` (abajo) |
+| 1.3 Clonar el repositorio | Igual |
+| 1.4 OSS CAD Suite | Igual. Trae Icarus Verilog, GTKWave, Yosys, nextpnr, gowin_pack y openFPGALoader: no hace falta compilar nada |
+| 1.5 cocotb | Igual (el del OSS CAD Suite, con el alias `cocotb`) |
+| 1.6 Compilador RISC-V | Igual (xPack `riscv-none-elf-gcc`); el paquete de Fedora no sirve (abajo) |
+| 1.7 Herramientas adicionales | Gowin necesita un ajuste (abajo); netlistsvg y flashrom con `dnf` |
+| 1.8 Tiny Tapeout | Docker con `dnf` y el script con `TT_INSTALL_DEPS=0` (abajo) |
+| 1.9 Tang Primer 20K | Sin `usbipd`: solo la regla de `udev`; el FTDI necesita `kernel-modules-extra` (abajo) |
+| 1.10 Verificar | Igual: `bash docs/guide/verificar_entorno.sh` |
 
-| Herramienta | Uso | Ubicación |
-|-------------|-----|-----------|
-| oss-cad-suite 2026-06-29 (Yosys 0.66+179, Icarus Verilog, GTKWave) | Síntesis y simulación | `~/fpga-tools/oss-cad-suite/` |
-| Gowin EDA V1.9.11.03 Education (`gw_sh`) | Place & route para Tang Primer 20K | `~/Descargas/IDE/` |
-| openFPGALoader | Programar la FPGA | Compilado desde fuente |
-| netlistsvg | Diagramas del netlist | npm global (`~/.npm-global`) |
-| xPack `riscv-none-elf-gcc` 14.2.0-3 | Firmware bare-metal femtoRV32 | `~/riscv-toolchain` |
-| tio | Terminal serial (UART) | dnf |
-| KiCad 10.0 | Diseño de PCB | TODO |
-
-## 1. oss-cad-suite
-
-Versión usada: **2026-06-29** (Yosys 0.66+179, git e74db6dea).
-Se descarga de https://github.com/YosysHQ/oss-cad-suite-build/releases y se descomprime en `~/fpga-tools/`.
+## Paquetes base
 
 ```bash
-export PATH="$HOME/fpga-tools/oss-cad-suite/bin:$PATH"   # en ~/.bashrc
+sudo dnf install -y gcc gcc-c++ make git curl wget xz python3 python3-pip
 ```
 
-###  Problema: include duplicado en `cells_sim.v` (ECP5)
-En Fedora 44, la simulación post-síntesis de ECP5 falla porque `cells_sim.v` incluye `cells_ff.vh` y `cells_io.vh` dos veces, lo que genera módulos definidos por duplicado.
+## Compilador RISC-V
 
-**Solución:** copiar las celdas de simulación a una carpeta local `sim_cells/` del proyecto y parchear ahí la copia, sin tocar la instalación:
+El paquete de Fedora `gcc-riscv32-linux-gnu` **no sirve** para programas sin sistema operativo: no trae `stdint.h` ni las bibliotecas de C. Se usa el compilador de xPack, como en la [sección 1.6](01_instalacion.md#16-compilador-risc-v), y los Makefiles se llaman con `CROSS=riscv-none-elf`.
+
+## Gowin EDA
+
+Se descarga y se agrega al `PATH` como en la [sección 1.7](01_instalacion.md#17-herramientas-adicionales). En Fedora, `gw_sh` puede fallar al arrancar porque Gowin trae sus propias copias de algunas bibliotecas, más viejas que las del sistema. Hay dos soluciones probadas, según el error:
+
+- **Choque con `libfreetype` o `libstdc++`:** mover las copias de Gowin a una carpeta de respaldo para que use las del sistema (para deshacerlo, se devuelven a `lib/`):
+
+  ```bash
+  cd ~/gowin/IDE
+  mkdir -p lib_backup
+  mv lib/libfreetype.so.6 lib/libstdc++.so.6 lib_backup/
+  ```
+
+- **Choque de versiones de Qt** (Qt de Gowin frente a Qt del sistema): arrancar `gw_sh` con las bibliotecas de Gowin primero y la plataforma `minimal`:
+
+  ```bash
+  LD_LIBRARY_PATH=~/gowin/IDE/lib QT_QPA_PLATFORM=minimal gw_sh build.tcl
+  ```
+
+## netlistsvg y flashrom
 
 ```bash
-YOSYS_ECP5=~/fpga-tools/oss-cad-suite/share/yosys/ecp5
-mkdir -p sim_cells
-cp $YOSYS_ECP5/cells_sim.v $YOSYS_ECP5/common_sim.vh \
-   $YOSYS_ECP5/cells_ff.vh $YOSYS_ECP5/cells_io.vh \
-   $YOSYS_ECP5/ccu2c_sim.vh sim_cells/
-```
-
-Luego, en `sim_cells/cells_sim.v`, eliminar estas dos líneas (223 y 224 en la versión 2026-06-29):
-
-```verilog
-`include "cells_ff.vh"
-`include "cells_io.vh"
-```
-
-Con `sed` (solo válido para esta versión, en otras los números de línea pueden cambiar):
-
-```bash
-sed -i '223,224d' sim_cells/cells_sim.v
-```
-
-Para verificar el cambio:
-
-```bash
-diff $YOSYS_ECP5/cells_sim.v sim_cells/cells_sim.v
-```
-
-Una copia ya parcheada está en `mult_32/sim_cells/` de este repo.
-
-###  Nota: `yosys-config` puede no existir
-Aunque Yosys esté instalado, `yosys-config` puede faltar. No es necesario para los flujos de este repo.
-
-## 2. Gowin EDA
-
-Versión: **V1.9.11.03 Education** (`Gowin_V1.9.11.03_Education_Linux.tar.gz`), descargada del sitio de Gowin y descomprimida en `~/Descargas/IDE/`.
-
-Los Makefiles lo referencian así:
-
-```make
-GW_SH := /home/pci/Descargas/IDE/bin/gw_sh
-```
-
-> Cada persona debe ajustar esta ruta a su propia instalación.
-
-###  Problema: conflicto de librerías en Fedora
-Gowin trae sus propias copias de `libfreetype.so.6` y `libstdc++.so.6`, más viejas que las del sistema, y eso lo hace fallar en Fedora 44.
-
-**Solución:** moverlas a una carpeta de respaldo para que Gowin use las del sistema:
-
-```bash
-cd ~/Descargas/IDE
-mkdir -p lib_backup
-mv lib/libfreetype.so.6 lib/libstdc++.so.6 lib_backup/
-```
-
-Para deshacerlo, basta con devolverlas a `lib/`.
-
-###  Problemas con el scripting TCL
-- `create_project` cambia el directorio de trabajo: guardar el directorio con `[pwd]` **antes** de llamarlo.
-- Usar rutas absolutas en todos los `add_file`.
-- El bitstream queda en `build/<proyecto>/impl/pnr/`.
-
-La síntesis se hace con Yosys y Gowin solo hace place & route:
-
-```bash
-yosys -p "synth_gowin -top top -family gw2a -vout build/netlist_gw.v"
-```
-
-## 3. openFPGALoader
-
-Compilado desde el código fuente (https://github.com/trabucayre/openFPGALoader).
-
-TODO: dependencias y comandos de compilación.
-
-Verificar que detecta la placa y programar:
-
-```bash
-openFPGALoader --scan-usb
-openFPGALoader -b tangprimer20k build/<proyecto>/impl/pnr/<proyecto>.fs
-```
-
-## 4. netlistsvg (Node.js)
-
-```bash
-sudo dnf install nodejs22-bin nodejs22-npm-bin
-```
-
- `npm install -g` falla por permisos si no se configura un prefijo local primero:
-
-```bash
+sudo dnf install -y nodejs npm flashrom
 mkdir -p ~/.npm-global
 npm config set prefix "$HOME/.npm-global"
 echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> ~/.bashrc
@@ -128,66 +55,39 @@ source ~/.bashrc
 npm install -g netlistsvg
 ```
 
-## 5. Toolchain RISC-V
+Sin el prefijo `~/.npm-global`, `npm install -g` falla por permisos.
 
-###  Lo que NO funciona
-El paquete de Fedora `gcc-riscv32-linux-gnu` / `binutils-riscv32-linux-gnu` **no sirve** para bare-metal: no trae sysroot (falta `stdint.h`, etc.) y no hay paquete `glibc-riscv32-linux-gnu` disponible.
+## Tiny Tapeout (GDS)
 
-###  Lo que sí funciona: xPack riscv-none-elf-gcc
-
-```bash
-curl -L -o riscv-toolchain.tar.gz \
-  https://github.com/xpack-dev-tools/riscv-none-elf-gcc-xpack/releases/download/v14.2.0-3/xpack-riscv-none-elf-gcc-14.2.0-3-linux-x64.tar.gz
-mkdir -p ~/riscv-toolchain
-tar -xzf riscv-toolchain.tar.gz -C ~/riscv-toolchain --strip-components=1
-echo 'export PATH="$HOME/riscv-toolchain/bin:$PATH"' >> ~/.bashrc
-source ~/.bashrc
-riscv-none-elf-gcc --version
-```
-
-> `--strip-components=1` es importante: sin él los binarios quedan en una subcarpeta y `riscv-none-elf-as` no se encuentra en el PATH.
-
-### Compilar con los Makefiles del curso
-Los Makefiles usan `riscv64-unknown-elf` por defecto:
+El script del entorno instala solo los paquetes de Ubuntu y Debian. En Fedora se instalan antes Docker y las dependencias, y el script se corre con `TT_INSTALL_DEPS=0`:
 
 ```bash
-make CROSS=riscv-none-elf TARGET=hello firmware.bin
+sudo dnf install -y moby-engine jq librsvg2-tools pngquant libffi-devel openssl-devel
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER          # cerrar la sesión y volver a entrar
+docker run --rm hello-world
+
+cd ~/riscv-vlsi/design/vlsi/Docs
+TT_INSTALL_DEPS=0 ./create_SDK_TinyTapeOut.sh docker setup
 ```
 
-###  Problema: ruta de `libgcc` al enlazar
-El Makefile del curso apunta `-L` a `/usr/lib/gcc/riscv64-unknown-elf/14.2.0/rv32i/ilp32/`, que no existe con xPack. Hay que cambiarla a la ruta del toolchain:
+Fedora 44 trae Python 3.14; igual que en Ubuntu 26.04, el script instala solo un Python 3.12 con `uv` para el entorno de LibreLane.
 
-```
--L$(HOME)/riscv-toolchain/lib/gcc/riscv-none-elf/14.2.0/rv32i/ilp32/
-```
+## Tang Primer 20K, FTDI y CH341A
 
-Para encontrarla:
+La placa se conecta directo por USB; solo hace falta la regla de `udev` de la [sección 1.9](01_instalacion.md#19-conectar-la-tang-primer-20k). Si el adaptador FTDI de la UART no aparece como `/dev/ttyUSB0`, falta su controlador:
 
 ```bash
-find ~/riscv-toolchain -iname "libgcc.a"
+sudo dnf install -y kernel-modules-extra
+sudo modprobe ftdi_sio
 ```
 
-## 6. Instrumentos y comunicación
+## Instrumentos
 
 | Herramienta | Instalación | Uso |
-|-------------|-------------|-----|
-| tio | `sudo dnf install tio` | Terminal serial para la UART |
-| Digilent Adept Runtime 2.30.1 | `sudo dnf install ./digilent.adept.runtime-2.30.1-2.x86_64.rpm` | Driver del Analog Discovery 2 |
-| WaveForms | TODO | Software del Analog Discovery 2 |
-| PulseView | `sudo dnf install pulseview sigrok-firmware-fx2lafw` | Analizador lógico |
-| SEGGER J-Link | `sudo dnf install ./JLink_Linux_*.rpm` | TODO: para qué se usó |
-
-## 7. Otros
-
-- **Chrome como Flatpak:** necesita permisos explícitos de acceso al sistema de archivos (TODO: comando o Flatseal).
-
-## Verificación rápida
-
-```bash
-yosys -V
-iverilog -V
-openFPGALoader --Version
-riscv-none-elf-gcc --version
-netlistsvg --version
-tio --version
-```
+|---|---|---|
+| tio | `sudo dnf install tio` | Terminal serie para la UART (alternativa a `minicom`) |
+| minicom | `sudo dnf install minicom` | Terminal serie para la UART |
+| PulseView | `sudo dnf install pulseview sigrok-firmware-fx2lafw` | Analizador lógico (capturas del bus SPI) |
+| Digilent Adept Runtime y WaveForms | Paquetes `.rpm` de [digilent.com](https://digilent.com/reference/software/waveforms/waveforms-3/start): `sudo dnf install ./digilent.adept.runtime-*.rpm ./digilent.waveforms-*.rpm` | Analog Discovery 2 |
+| KiCad | `sudo dnf install kicad` | Diseño de la placa femto_UN tester |

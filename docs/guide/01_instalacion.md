@@ -353,6 +353,16 @@ source ~/.bashrc
 which netlistsvg
 ```
 
+### flashrom (grabar la flash de la placa tester)
+
+Solo para la prueba en FPGA con la flash de la placa femto_UN tester (`make flash` en `design/vlsi/femto_UN/fpga`), con un programador CH341A:
+
+```bash
+sudo apt install -y flashrom
+```
+
+En WSL, el CH341A se pasa con `usbipd` como la Tang (sección 1.9), con su identificador `1a86:5512`.
+
 ### arduino-cli (emulador de flash en el ESP32-C6)
 
 Solo para la prueba en FPGA con el ESP32-C6 emulando la memoria flash (`make esp-upload` en `design/vlsi/femto_UN/fpga`):

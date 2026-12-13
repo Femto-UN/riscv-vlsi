@@ -1,9 +1,11 @@
 # femto_UN en la Tang Primer 20K Dock
 
 El procesador de `femto_UN/src` corre en la FPGA con el bus SPI único:
-- la flash es un ESP32-C6 que la emula;
-- la RAM es una FM25V02;
+- la flash es la ZD25WQ16B de la placa femto_UN tester o, **si no se cuenta con una flash**, un ESP32-C6 que la emula;
+- la RAM es una FM25V02 (la de la placa tester o una suelta);
 - la UART sale por un FTDI.
+
+Los resultados de los dos montajes, con fotos y capturas del bus en PulseView, están en [`hardware_tests/fpga_tang20k_v2/`](../../../../hardware_tests/fpga_tang20k_v2/).
 
 ## Archivos
 
@@ -12,12 +14,22 @@ El procesador de `femto_UN/src` corre en la FPGA con el bus SPI único:
 | `top_tang20k.v` | PLL de 27 a 24 MHz, reset (S0), IRQ con antirrebote (S1), `tt_um_femto` y LEDs |
 | `tang20k.cst` | Pines |
 | `tang20k.sdc` | Reloj de 27 MHz |
-| `Makefile` | Bitstream con el OSS CAD Suite (`make bitstream_oss`, `make prog_oss`) o con Gowin (`make bitstream`, `make prog`) |
+| `Makefile` | Bitstream con el OSS CAD Suite (`make bitstream_oss`, `make prog_oss`) o con Gowin (`make bitstream`, `make prog`); grabación de la flash (`make imagen`, `make flash`) |
 | `build.tcl` | Script de Gowin (`gw_sh`) |
 | `bin2h.py` | Convierte el programa `.bin` en `firmware.h` para el ESP32 |
 | `esp32_flash_emu/` | Emulador de flash para el ESP32-C6 y el programa de prueba (`firmware.h`) |
 
-## Conexiones
+## Con la flash de la placa tester
+
+La placa tester tiene un bus SPI por memoria; para el bus único se unen en una protoboard (SCK, MOSI y MISO comunes, un CS por memoria). Las conexiones a J5 y a los puntos de prueba de la placa están en [`hardware_tests/fpga_tang20k_v2/`](../../../../hardware_tests/fpga_tang20k_v2/#montaje-1-flash-y-ram-de-la-placa-tester).
+
+1. **Programa:** `cd ../../tinytapeout && make cocotb` genera `build/cocotb/programa_fpga.bin`.
+2. **Flash:** con el CH341A en el conector J5 de la placa tester (fuera del montaje), `make flash` rellena el programa con `FF` hasta 2 MB (`make imagen`) y lo graba con flashrom (`sudo dnf install flashrom` o `sudo apt install flashrom`). flashrom reconoce la ZD25WQ16B por SFDP. Conviene medir antes que el CH341A trabaje a 3,3 V.
+3. **FPGA y UART:** como en los pasos 3 y 4 de la sección siguiente.
+
+## Con un ESP32-C6 como flash
+
+### Conexiones
 
 Todo el bus va en el **PMOD0** del Dock, el que está bajo "MIC ARRAY". GND es común a la Tang, el ESP32, la RAM y el FTDI.
 
@@ -50,7 +62,7 @@ Todo el bus va en el **PMOD0** del Dock, el que está bajo "MIC ARRAY". GND es c
 | 2 | N14 | Acceso a la RAM |
 | 3 | N16 | Acceso a la flash |
 
-## Pasos
+### Pasos
 
 1. **Programa de prueba:** `cd tinytapeout && make cocotb` lo simula y genera `build/cocotb/programa_fpga.bin`. `esp32_flash_emu/firmware.h` ya trae ese mismo programa; `make esp-firmware` lo vuelve a generar.
 2. **ESP32:** `make esp-upload`. El monitor serie del ESP32 (115200) debe mostrar `Primeros bytes: 13 00 00 00`.

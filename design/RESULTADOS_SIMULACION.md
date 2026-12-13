@@ -1,6 +1,6 @@
 # Resultados de las simulaciones
 
-Todas las simulaciones del repositorio se corrieron con **Icarus Verilog 12.0** y **Icarus Verilog 13.0** (la versión estable más reciente, la que trae el OSS CAD Suite actual), con cocotb 2.1. Los resultados son iguales con las dos versiones.
+Todas las simulaciones del repositorio se corrieron con **Icarus Verilog 12.0**, **13.0** (la versión estable más reciente) y **14.0 devel** (la que trae el OSS CAD Suite actual), con cocotb 2.1. Los resultados son iguales con las tres versiones.
 
 Cada objetivo `make ver...` abre GTKWave con las señales ya puestas (archivo `.gtkw` de la carpeta).
 
@@ -10,23 +10,32 @@ Cada objetivo `make ver...` abre GTKWave con las señales ya puestas (archivo `.
 |---|---|---|
 | `make sim` | `Hello World` por la UART; el testbench revisa el texto y termina en 97 003 ciclos | `make ver` |
 | `make cocotb` | 10/10 pruebas PASS | `make ver_cocotb` |
-| `make sintesis` | Netlist con celdas de SkyWater 130 nm: unas 10 100 celdas y 77 500 µm² | — |
+| `make sintesis` | Netlist con celdas de SkyWater 130 nm: 7089 celdas y 74 976 µm² con Yosys 0.71 (unas 10 300 celdas y 77 800 µm² con Yosys 0.33). Detalle en el [capítulo 6](../docs/guide/06_sintesis.md) | — |
 | `make sim_post` | El netlist sintetizado envía `Hello World` y termina en los mismos 97 003 ciclos que el RTL | `make ver_post` |
 | `make tt_um_femto` | Netlist post-layout del chip fabricado; termina en 95 313 ciclos (unos 9 min); aquí el testbench solo cuenta caracteres. La UART repite caracteres, que es el defecto conocido de la UART del chip fabricado. | `make ver_gl` |
 
-`make sintesis` y `make sim_post` necesitan el PDK de sky130 ([sección 1.8 de la guía](../docs/guide/01_instalacion.md#18-entorno-de-tiny-tapeout-gds)).
+`make sintesis` y `make sim_post` usan la librería de celdas de sky130: la del PDK si está instalado ([sección 1.8 de la guía](../docs/guide/01_instalacion.md#18-entorno-de-tiny-tapeout-gds)) o, si no, la descargan solos (13 MB) la primera vez.
 
 ## Periféricos (`vlsi/tinytapeout/cores/`)
 
-| Carpeta | Comandos | Resultado |
+`make` en `cores/` corre las 11 simulaciones y muestra una línea por cada una ([capítulo 5](../docs/guide/05_perifericos.md)):
+
+| Carpeta | Comando | Resultado |
 |---|---|---|
-| `div/` | `make sim`, `make sim_per` | Terminan sin errores |
-| `mult/` | `make sim`, `make sim_per` | Terminan sin errores |
-| `mult_ASM/` | `make sim`, `make sim_control` | Terminan sin errores; `sim_control` imprime `OK` |
-| `divider_ASM/` | `make sim_per` | Termina sin errores |
-| `divider_ASM/div_16/` | `make sim`, `make sim_control` | Terminan sin errores; `sim_control` imprime `OK` |
-| `dpRAM/` | `make sim_per` | Imprime `OK: el puerto B leyó 3333` |
-| `spi_flash/` | `make sim` | Termina sin errores |
+| `mult/` | `make sim` · `make sim_per` | `OK: 0x55 x 0x33 = 0x000010ef` · `OK: el periférico leyó 5 x 15 = 75` |
+| `div/` | `make sim` · `make sim_per` | `OK: 0xC86C / 0xCA = 0x000000fe` · `OK: el periférico leyó 240 / 15 = 16` |
+| `mult_ASM/` | `make sim` · `make sim_control` | `OK: 0xF7 x 0x7F = 0x00007a89` · `OK: la FSM llegó a END (done = 1)` |
+| `divider_ASM/div_16/` | `make sim` · `make sim_control` | `OK: 0x95EC / 0xCA = 0x00be` · `OK: la FSM llegó a END1 (DONE = 1)` |
+| `divider_ASM/` | `make sim_per` | `OK: el periférico leyó 10 / 4 = 2` |
+| `dpRAM/` | `make sim_per` | `OK: el puerto B leyó 3333` |
+| `spi_flash/` | `make sim` | `la flash recibió el comando 0x01 (se esperaba 0x03)`: error real del controlador del femtoRV original, que la simulación encuentra a propósito ([sección 5.8](../docs/guide/05_perifericos.md)) |
+
+## Ejemplos (`ejemplos/`)
+
+| Carpeta | Comando | Resultado |
+|---|---|---|
+| `cocotb_contador/` | `make` | 3/3 pruebas PASS |
+| `sintesis_contador/` | `make generica` · `make sky130` | 22 celdas genéricas · 28 celdas de sky130 y 284 µm² con Yosys 0.71 (con `ANCHO=8`) |
 
 ## Diseño fabricado (`femto_UN_fabricated/`)
 

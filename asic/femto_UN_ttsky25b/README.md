@@ -126,7 +126,7 @@ Archivos en [`verification/`](verification/): `lvs.netgen.rpt` y `metrics_reprod
 ### Confirmación de fabricación
 
 - El diseño forma parte del shuttle TTSKY25b: su layout está en el repositorio oficial del shuttle, [`projects/tt_um_femto`](https://github.com/TinyTapeout/tinytapeout-sky-25b/tree/main/projects/tt_um_femto), y aparece en la [página del shuttle](https://tinytapeout.com/chips/ttsky25b/).
-- El chip fabricado se recibió montado en la placa de demostración de Tiny Tapeout y se probó en hardware: arranque desde la flash emulada, Hello World por UART, lectura y escritura de la RAM FM25V02 y programa de mayúsculas. Las evidencias están en [`hardware_tests/chip_femto_UN/`](../../hardware_tests/chip_femto_UN/).
+- El chip fabricado se recibió montado en la placa de demostración de Tiny Tapeout y se probó en hardware con la placa femto_UN tester: arranque desde su flash, Hello World por UART, lectura y escritura de la RAM FM25V02 y programa de mayúsculas. Las evidencias están en [`hardware_tests/chip_femto_UN/`](../../hardware_tests/chip_femto_UN/).
 
 ## Observaciones
 

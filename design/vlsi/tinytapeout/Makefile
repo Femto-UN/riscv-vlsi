@@ -13,7 +13,7 @@
 # Con DESDE, HASTA y MARCA abre en un intervalo: make ver DESDE=93us HASTA=105us
 
 TOP = tt_um_femto
-
+OUT ?= /tmp/$(TOP)
 # RTL del procesador
 SRC = ../femto_UN/src
 OBJS  = $(SRC)/femto.v

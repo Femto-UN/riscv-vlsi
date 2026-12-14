@@ -73,7 +73,7 @@ La salida tiene cinco partes:
 
 La simulación **termina sola**: cuando llegan los 11 caracteres de `Hello World` espera 50 000 ciclos más (para que se vea lo que sigue en las formas de onda) y se detiene. Si el programa se cuelga, se corta en 125 000 ciclos con `TIMEOUT`. Si llega otro texto, dice `ERROR` y muestra qué llegó.
 
-Los archivos que genera (`sim.vvp` y el `.vcd`) quedan en la memoria RAM del computador (`/tmp` o `/dev/shm`), no en el repositorio ni en el disco: un VCD puede pesar cientos de MB. Se borran al apagar el computador o con `make clean`.
+Los archivos que genera (`sim.vvp` y el `.vcd`) quedan en `/tmp/tt_um_femto`, fuera del repositorio: un VCD puede pesar cientos de MB. Esa carpeta es la variable `OUT`, definida al principio del Makefile (`OUT ?= /tmp/$(TOP)`); se cambia con `make sim OUT=/tmp/otra` y se borra con `make clean`.
 
 ---
 

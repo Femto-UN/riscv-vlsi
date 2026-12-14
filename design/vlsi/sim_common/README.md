@@ -25,11 +25,27 @@ Módulo que se instancia en los testbenches en Verilog (RTL y post-síntesis) pa
 
 Ejemplo (`tinytapeout/tt_um_femto_TB.v`): el programa envía `Hello World` (11 caracteres) en bucle; `TEXTO = "Hello World"` y `BYTES_OBJETIVO = 11`, así que la simulación revisa el texto, termina en unos 97 000 ciclos y `MAX_CICLOS = 125000`. Como la post-síntesis ejecuta los mismos ciclos que la RTL, el mismo límite sirve para las dos.
 
-## `salidas.mk`: salidas en memoria RAM
+## `salidas.mk`: carpeta de salidas (`OUT`)
 
-Los Makefiles lo incluyen para que ejecutables, VCD y resultados se generen en RAM y no en el disco:
+Ejecutables, VCD, netlists y resultados se generan fuera del repositorio, en la carpeta `OUT`. Cada Makefile la define en una línea visible, antes de incluir `salidas.mk`:
 
-- `/tmp/riscv-vlsi/<carpeta>` si `/tmp` está montado como tmpfs (Fedora);
-- `/dev/shm/riscv-vlsi/<carpeta>` en caso contrario (Ubuntu, WSL).
+```make
+OUT ?= /tmp/$(TOP)
+include ../sim_common/salidas.mk
+```
 
-Se cambia con `make sim OUT=otra/carpeta`. El contenido se borra al apagar el computador; lo que se quiera conservar se copia al repositorio. Las formas de onda se abren con los objetivos `make ver...` de cada carpeta, que cargan su vista `.gtkw` con las señales ya puestas, y `make clean` borra también esa carpeta.
+| Carpeta | `OUT` |
+|---|---|
+| `tinytapeout/` | `/tmp/tt_um_femto` |
+| `tinytapeout/cores/*` | `/tmp/mult`, `/tmp/div`, `/tmp/mult_32`, `/tmp/div_16`, `/tmp/peripheral_div`, `/tmp/perip_dpram`, `/tmp/spi_flash` |
+| `ejemplos/cocotb_contador/` | `/tmp/cocotb_contador` |
+| `ejemplos/sintesis_contador/` | `/tmp/sintesis_contador` |
+| `femto_UN_fabricated/verification/` | `/tmp/femto_UN_verificacion` |
+
+Se cambia al llamar a make: `make sim OUT=/tmp/otra_carpeta`. `salidas.mk` revisa `OUT` antes de correr nada y se detiene con un mensaje claro si:
+
+- está vacía o tiene espacios;
+- es una carpeta que `make clean` no debe borrar (`/`, `/tmp`, la carpeta personal, la del Makefile o la del repositorio);
+- no se puede escribir en ella, por ejemplo porque la creó otro usuario en un computador compartido (se usa entonces `make OUT=/tmp/${USER}_tt_um_femto` o similar).
+
+Una ruta relativa (`OUT=salidas`) se convierte en absoluta. Lo que se quiera conservar se copia al repositorio: `/tmp` puede borrarse al reiniciar. Las formas de onda se abren con los objetivos `make ver...` de cada carpeta, que cargan su vista `.gtkw` con las señales ya puestas, y `make clean` borra también esa carpeta.

@@ -124,7 +124,7 @@ make sintesis
 ```text
      7089  7.5E+04 cells
    Chip area for module '\tt_um_femto': 74975.657600
-Netlist: /tmp/riscv-vlsi/vlsi/tinytapeout/tt_um_femto_sky.v   Reporte: /tmp/.../sintesis_area.txt
+Netlist: /tmp/tt_um_femto/tt_um_femto_sky.v   Reporte: /tmp/tt_um_femto/sintesis_area.txt
 ```
 
 ![Síntesis del femto_UN](img/cap06/03_sintesis_femto.png)
@@ -132,10 +132,10 @@ Netlist: /tmp/riscv-vlsi/vlsi/tinytapeout/tt_um_femto_sky.v   Reporte: /tmp/.../
 Unas 7 100 celdas y 75 000 µm² (0,075 mm²) con el Yosys del OSS CAD Suite. Las más usadas:
 
 ```bash
-grep sky130_fd_sc_hd__ /tmp/riscv-vlsi/vlsi/tinytapeout/sintesis_area.txt | sort -n -r | head
+grep sky130_fd_sc_hd__ /tmp/tt_um_femto/sintesis_area.txt | sort -n -r | head
 ```
 
-En Ubuntu la carpeta puede ser `/dev/shm/riscv-vlsi/...`: la ruta exacta la muestra `make sintesis`.
+La carpeta `/tmp/tt_um_femto` es la variable `OUT` del Makefile; la ruta exacta la muestra `make sintesis`.
 
 ```text
       993 2.98E+04   sky130_fd_sc_hd__edfxtp_1

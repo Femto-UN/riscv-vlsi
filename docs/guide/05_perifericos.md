@@ -267,4 +267,4 @@ git checkout -- mult_TB.v
 | `ERROR: ... se esperaba ...` después de cambiar los operandos | Es lo esperado: actualizar también el valor de la revisión automática al final del testbench. |
 | `warning: Port ... expects 13 bit(s), given 32` (dpRAM) | Aviso esperado: el puerto de dirección es de 13 bits y se le conectan los bits bajos. |
 | `$readmemh(init_dpram.ini): Not enough words in the file` | Aviso esperado: el archivo de inicio solo llena las primeras posiciones de la memoria. |
-| GTKWave dice que no encuentra el `.vcd` | Simular primero (`make sim`, `make sim_per`...) en la misma carpeta: los VCD quedan en RAM y se borran al apagar el computador. |
+| GTKWave dice que no encuentra el `.vcd` | Simular primero (`make sim`, `make sim_per`...) en la misma carpeta: los VCD quedan en `/tmp/<bloque>` (variable `OUT` del Makefile) y se borran con `make clean`. |

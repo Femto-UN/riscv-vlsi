@@ -192,7 +192,7 @@ Tarda cerca de un minuto y medio. Al final:
 
 **Una sola prueba:** `make cocotb COCOTB_TEST_FILTER=test_alu`. El nombre es una expresión regular: `COCOTB_TEST_FILTER="test_uart"` corre las dos de la UART.
 
-**El reporte:** además de la tabla, cocotb deja `results.xml` (formato JUnit, el que leen los servidores de integración continua) en la carpeta de salidas: `/tmp/riscv-vlsi/vlsi/tinytapeout/cocotb/` o `/dev/shm/...`.
+**El reporte:** además de la tabla, cocotb deja `results.xml` (formato JUnit, el que leen los servidores de integración continua) en la carpeta de salidas: `/tmp/tt_um_femto/cocotb/`.
 
 ---
 

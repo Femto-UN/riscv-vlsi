@@ -1,6 +1,9 @@
 # Periférico divisor (peripheral_div.v) con el divisor de 16 bits de div_16/
 #   make sim_per   simula el periférico → make ver_per
 #   make clean
+TOP = peripheral_div
+# Carpeta de salidas (simulación, formas de onda, reportes). Otra: make OUT=/tmp/otra
+OUT ?= /tmp/$(TOP)
 include ../../../sim_common/salidas.mk
 include ../../../sim_common/vista.mk
 

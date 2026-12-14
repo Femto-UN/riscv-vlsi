@@ -2,6 +2,9 @@
 #   make sim       simula el bloque multiplicador          → make ver
 #   make sim_per   simula el multiplicador como periférico → make ver_per
 #   make clean
+TOP = mult
+# Carpeta de salidas (simulación, formas de onda, reportes). Otra: make OUT=/tmp/otra
+OUT ?= /tmp/$(TOP)
 include ../../../sim_common/salidas.mk
 include ../../../sim_common/vista.mk
 

@@ -2,6 +2,9 @@
 # fabricado, que está en design/femto_UN_fabricated/src) con el modelo de flash
 #   make sim   simula el controlador leyendo la flash → make ver
 #   make clean
+TOP = spi_flash
+# Carpeta de salidas (simulación, formas de onda, reportes). Otra: make OUT=/tmp/otra
+OUT ?= /tmp/$(TOP)
 include ../../../sim_common/salidas.mk
 include ../../../sim_common/vista.mk
 

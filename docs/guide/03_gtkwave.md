@@ -159,10 +159,10 @@ La vista no trae todos los registros del procesador. Para agregar `t3` (registro
 **Guardar la vista.** *File* → *Write Save File As* y un nombre nuevo, por ejemplo `mi_vista.gtkw`. Para abrirla después:
 
 ```bash
-gtkwave /tmp/riscv-vlsi/vlsi/tinytapeout/tt_um_femto_TB.vcd mi_vista.gtkw
+gtkwave /tmp/tt_um_femto/tt_um_femto_TB.vcd mi_vista.gtkw
 ```
 
-(En Ubuntu el VCD puede estar en `/dev/shm/riscv-vlsi/...`; la ruta exacta la muestra `make sim` al final.)
+(La ruta exacta del VCD la muestra `make sim` al final.)
 
 > Si se quiere cambiar la vista del repositorio (`tt_um_femto_sim.gtkw`), al guardarla hay que borrar las líneas `[dumpfile]` y `[savefile]` que GTKWave agrega: tienen la ruta de cada computador y `make ver` ya pasa el VCD.
 
@@ -187,7 +187,7 @@ Todos aceptan `DESDE`, `HASTA` y `MARCA`. Los periféricos del [capítulo 5](05_
 |---|---|
 | No se ven los menús ni el panel *SST* (WSL) | La ventana es más grande que el área visible: arrastrar la esquina inferior o maximizarla. |
 | `Could not initialize GTK!` o la ventana no abre (WSL) | WSLg no está activo: en PowerShell, `wsl --update` y `wsl --shutdown`, y abrir Ubuntu otra vez. |
-| GTKWave dice que no encuentra el `.vcd` | El VCD está en RAM y se borra al apagar el computador o con `make clean`: correr `make sim` antes de `make ver`. |
+| GTKWave dice que no encuentra el `.vcd` | El VCD está en `/tmp/tt_um_femto` y se borra con `make clean` (o al reiniciar, si `/tmp` se limpia): correr `make sim` antes de `make ver`. |
 | Las ondas no cambian después de volver a simular | GTKWave sigue mostrando el VCD anterior: botón ⟳ (recargar). |
 | Todos los valores salen con `+` | Falta zoom: los valores no caben en las cajas. |
 | `WARNING: Glycin running without sandbox` en la terminal | Aviso de una biblioteca de imágenes de GTKWave 4; no afecta nada. |

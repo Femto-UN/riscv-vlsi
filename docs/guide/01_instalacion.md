@@ -136,7 +136,7 @@ cd riscv-vlsi
 Dos cosas que conviene saber de los Makefiles del repositorio:
 
 - **No tienen rutas absolutas:** funcionan en cualquier carpeta y en cualquier usuario.
-- **Las simulaciones tienen límite y guardan todo en RAM:** cada simulación del procesador termina sola cuando el programa cumple su objetivo (más un margen de ciclos) o al llegar a un máximo, y los ejecutables y formas de onda se guardan en `/tmp` o `/dev/shm`, no dentro del repositorio ni en el disco. Las formas de onda se abren con `make ver`. Ver [`design/vlsi/sim_common/README.md`](../../design/vlsi/sim_common/README.md).
+- **Las simulaciones tienen límite y guardan todo fuera del repositorio:** cada simulación del procesador termina sola cuando el programa cumple su objetivo (más un margen de ciclos) o al llegar a un máximo, y los ejecutables y formas de onda se guardan en la carpeta `OUT` que define cada Makefile al principio (por ejemplo `OUT ?= /tmp/$(TOP)`, que da `/tmp/tt_um_femto`). Se cambia con `make sim OUT=/tmp/otra`. Las formas de onda se abren con `make ver`. Ver [`design/vlsi/sim_common/README.md`](../../design/vlsi/sim_common/README.md).
 
 ---
 

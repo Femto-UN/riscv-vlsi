@@ -5,13 +5,15 @@
 #   make clean
 # Otro ancho:  make sky130 ANCHO=16
 #
-# Los netlists y reportes quedan en RAM: ver ../../vlsi/sim_common/salidas.mk
+# Los netlists y reportes quedan en /tmp/sintesis_contador (variable OUT, más abajo)
 
+TOP = contador
+# Carpeta de salidas (simulación, formas de onda, reportes). Otra: make OUT=/tmp/otra
+OUT ?= /tmp/sintesis_$(TOP)
 include ../../vlsi/sim_common/salidas.mk
 include ../../vlsi/sim_common/sky130.mk
 
 SRC = ../cocotb_contador/contador.v
-TOP = contador
 ANCHO ?= 8
 
 .PHONY: generica sky130 clean

@@ -1,6 +1,9 @@
 # Periférico de memoria de doble puerto (perip_dpram.v + dpram.v)
 #   make sim_per   simula el periférico → make ver_per
 #   make clean
+TOP = perip_dpram
+# Carpeta de salidas (simulación, formas de onda, reportes). Otra: make OUT=/tmp/otra
+OUT ?= /tmp/$(TOP)
 include ../../../sim_common/salidas.mk
 include ../../../sim_common/vista.mk
 

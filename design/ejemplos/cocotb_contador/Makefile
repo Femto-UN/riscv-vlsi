@@ -5,14 +5,17 @@
 #   make clean    borra lo generado
 #
 # Antes: activar el entorno de cocotb (alias "cocotb" del capítulo 1).
-# Las salidas quedan en RAM: ver ../../vlsi/sim_common/salidas.mk
+# Las salidas quedan en /tmp/cocotb_contador (variable OUT, más abajo)
 
+TOP = contador
+# Carpeta de salidas (simulación, formas de onda, reportes). Otra: make OUT=/tmp/otra
+OUT ?= /tmp/cocotb_$(TOP)
 include ../../vlsi/sim_common/salidas.mk
 
 SIM                 ?= icarus
 TOPLEVEL_LANG        = verilog
 VERILOG_SOURCES      = $(CURDIR)/contador.v
-COCOTB_TOPLEVEL      = contador
+COCOTB_TOPLEVEL      = $(TOP)
 COCOTB_TEST_MODULES  = test_contador
 SIM_BUILD            = $(OUT)
 COCOTB_RESULTS_FILE  = $(OUT)/results.xml
@@ -22,7 +25,7 @@ include $(shell cocotb-config --makefiles)/Makefile.sim
 
 .PHONY: ver
 ver:
-	gtkwave $(OUT)/contador.fst
+	gtkwave $(OUT)/$(TOP).fst
 
 clean::
 	rm -rf $(OUT) __pycache__

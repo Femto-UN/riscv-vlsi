@@ -8,7 +8,7 @@
 #   make svg          dibuja el circuito con netlistsvg
 #   make clean        borra lo generado
 #
-# Las salidas (ejecutables, VCD, netlist) quedan en RAM: ver ../sim_common/salidas.mk
+# Las salidas (ejecutables, VCD, netlist) quedan en /tmp/tt_um_femto (variable OUT, más abajo)
 # Cada "make ver..." abre GTKWave con las señales ya puestas (archivos .gtkw).
 # Con DESDE, HASTA y MARCA abre en un intervalo: make ver DESDE=93us HASTA=105us
 
@@ -30,6 +30,8 @@ SIM_OBJS += ../sim_common/tb_limite.v
 # Modelos de las celdas de sky130 (simulación de netlists)
 SKY_OBJS = verilog_model/sky130_fd_sc_hd.v verilog_model/primitives.v
 
+# Carpeta de salidas (simulación, formas de onda, reportes). Otra: make OUT=/tmp/otra
+OUT ?= /tmp/$(TOP)
 include ../sim_common/salidas.mk
 include ../sim_common/vista.mk
 # Librería de celdas de SkyWater 130 nm (el PDK de la sección 1.8 o solo el .lib: make lib)
@@ -39,6 +41,7 @@ include ../sim_common/sky130.mk
 
 # ---------------------------------------------------------------- RTL
 sim:
+	@echo $(OUT)
 	@mkdir -p $(OUT)
 	iverilog -o $(OUT)/sim.vvp -DBENCH -DSIM -DPASSTHROUGH_PLL -DBOARD_FREQ=27 -DCPU_FREQ=27 \
 		$(TOP)_TB.v $(OBJS) $(SIM_OBJS)

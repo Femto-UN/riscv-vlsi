@@ -2,6 +2,9 @@
 #   make sim           simula el multiplicador completo     → make ver
 #   make sim_control   simula solo la máquina de estados    → make ver_control
 #   make clean
+TOP = mult_32
+# Carpeta de salidas (simulación, formas de onda, reportes). Otra: make OUT=/tmp/otra
+OUT ?= /tmp/$(TOP)
 include ../../../sim_common/salidas.mk
 include ../../../sim_common/vista.mk
 
